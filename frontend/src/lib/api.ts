@@ -11,7 +11,8 @@
  */
 import "server-only";
 
-import { buildTokenHeader } from "@/lib/build-access";
+import { ATTEMPT_TIMEOUT_MS, isTransient, withRetries } from "@/lib/api-retry";
+import { buildTokenHeader, isBuildPhase } from "@/lib/build-access";
 import type { ApiErrorBody } from "@/types/api";
 
 /**
@@ -119,6 +120,21 @@ export async function apiFetchWithHeaders<T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<ApiResponse<T>> {
+  // While `next build` prerenders thousands of pages, one stalled request must
+  // not fail the deploy. Only a GET, and only then: see `api-retry.ts`.
+  if ((options.method ?? "GET") !== "GET" || !isBuildPhase()) {
+    return fetchOnce<T>(path, options);
+  }
+  const attempt = {
+    ...options,
+    signalTimeoutMs: Math.min(options.signalTimeoutMs ?? DEFAULT_TIMEOUT_MS, ATTEMPT_TIMEOUT_MS),
+  };
+  return withRetries(() => fetchOnce<T>(path, attempt), {
+    retryable: (error) => error instanceof ApiError && isTransient(error.status),
+  });
+}
+
+async function fetchOnce<T>(path: string, options: ApiFetchOptions): Promise<ApiResponse<T>> {
   const { revalidate, signalTimeoutMs = DEFAULT_TIMEOUT_MS, method = "GET", body } = options;
   const url = `${baseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 
