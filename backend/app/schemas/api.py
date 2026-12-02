@@ -430,6 +430,13 @@ class PlayerSummary(BaseModel):
     age: int | None
     position_group: str
     raw_position: str | None
+    #: True when `position_group` is an estimate made from the player's
+    #: statistics, not a group a source gave. Such a player is ranked against
+    #: the group but is not part of the population that gives the percentiles.
+    #: Additive: absent from older responses, and read as False.
+    position_group_inferred: bool = False
+    #: Probability the model gave the chosen group; null unless inferred.
+    position_inference_confidence: float | None = None
     #: The CURRENT club. See the note above.
     club: str | None
     #: The competition the PERFORMANCE below was played in.

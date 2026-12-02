@@ -415,6 +415,38 @@ while a missed match leaves a player absent and obviously so.
 
 Full detail is in `docs/identity_resolution.md`.
 
+## Inferred position groups
+
+A player the identity step could not match to Transfermarkt carries only
+FootyStats' coarse label, and without a position group cannot be ranked. For two
+of those labels the group is **estimated**; every other such player is still left
+out of the site.
+
+| Label | Estimated as | Measured on players not seen in training |
+| --- | --- | --- |
+| Defender | Centre-back or full-back | 94.6% (168 players); 96.2% where the model is 80% sure, covering 95% of them |
+| Forward | Centre-forward or winger | 87.0% (92 players); 92.6% where the model is 80% sure, covering 88% of them |
+| Midfielder | **not estimated** | 61% - four groups, too uncertain |
+
+The model is a linear discriminant on twelve per-90 rates (crosses, clearances,
+aerial duels won, tackles, interceptions, blocks, dribbles, dispossessions, key
+passes, passes, shots, fouls drawn), fitted on players whose group Transfermarkt
+gave. A player is placed only with 900 or more recorded minutes, every rate
+present, and at least 80% confidence.
+
+An estimated player is **ranked against the population of the group they were
+placed in and is not counted in it**: the same applies to the role-fit
+distribution. About one estimate in twenty is wrong, and a wrong one inside the
+population would move the percentile of every real member. The site marks such a
+player ("inferred") on the profile and in lists, and the API says so in
+`position_group_inferred` and `position_inference_confidence`.
+
+Limits, stated because the numbers above are not a guarantee: the test sets are
+small (about ±3.5 points for defenders and ±7 for forwards); the training players
+come from leagues Transfermarkt covers, so accuracy elsewhere was not measured;
+and it was trained early in a season. The weights and how they were measured are
+in `config/position_inference.yaml`; re-measure before changing them.
+
 ---
 
 ## Data freshness

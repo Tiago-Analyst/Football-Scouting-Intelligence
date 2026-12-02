@@ -407,6 +407,13 @@ export interface PlayerSummary {
   position_group: string;
   raw_position: string | null;
   /**
+   * True when `position_group` was estimated from the player's statistics
+   * rather than given by a source. Absent from older responses: read as false.
+   */
+  position_group_inferred?: boolean;
+  /** Probability the model gave the chosen group; null unless inferred. */
+  position_inference_confidence?: number | null;
+  /**
    * The CURRENT club — where the player is now.
    *
    * `competition` below is where the season's football was played, and the

@@ -39,6 +39,7 @@ from app.analytics.percentiles import (
     PercentileScope,
     PlayerMetrics,
 )
+from app.analytics.position_inference import InferredPosition, default_inferrer
 from app.analytics.roles import RoleEngine, RoleFit, normalise_fits
 from app.analytics.sample import SampleBand, classify_minutes
 from app.analytics.similarity import (
@@ -105,6 +106,14 @@ class PlayerRecord:
     #: from `stats.season_id` in one place and from here in another is how the
     #: two silently stopped agreeing.
     comparable_season: str = ""
+    #: The group is an estimate, not something a source said. See
+    #: `app.analytics.position_inference`. Such a player is ranked against the
+    #: players of the group they were estimated into, but is not one of them: the
+    #: population that gives everybody else their percentile stays made of
+    #: players whose group a source supplied.
+    position_group_inferred: bool = False
+    #: Probability the model gave the chosen group, when it is an estimate.
+    position_inference_confidence: float | None = None
 
     @property
     def slug(self) -> str:
@@ -132,6 +141,9 @@ class AnalyticsView:
     #: Loaded player-seasons left out because they carry no position group, and
     #: so cannot be ranked against a comparison population.
     players_without_position: int = 0
+    #: Players in the view whose group is an estimate, counted among
+    #: `len(players)` and not in addition to it.
+    players_with_inferred_position: int = 0
     #: Player-seasons belonging to a player who has more than one, less the one
     #: the site shows. The third term of
     #:
@@ -333,8 +345,16 @@ def build_view(settings: Settings) -> AnalyticsView:
     #: is chosen between.
     superseded = 0
 
+    inferrer = default_inferrer()
+
     for loaded in universe.players:
-        if loaded.position_group is None:
+        metrics = compute_derived(loaded.stats)
+        group = loaded.position_group
+        inferred: InferredPosition | None = None
+        if group is None and inferrer is not None:
+            inferred = inferrer.infer(loaded.raw_position, metrics)
+            group = inferred.group if inferred else None
+        if group is None:
             # Percentiles are scoped to a position group, so a player without
             # one cannot be ranked against anybody. Including them would put a
             # player in the site with no comparison population behind their
@@ -342,11 +362,12 @@ def build_view(settings: Settings) -> AnalyticsView:
             skipped_no_position += 1
             continue
 
-        metrics = compute_derived(loaded.stats)
         record = PlayerRecord(
             player_key=loaded.player_key,
             full_name=loaded.full_name,
-            position_group=loaded.position_group,
+            position_group=group,
+            position_group_inferred=inferred is not None,
+            position_inference_confidence=inferred.confidence if inferred else None,
             raw_position=loaded.raw_position,
             competition_id=loaded.competition_id,
             competition_name=loaded.competition_name,
@@ -398,19 +419,20 @@ def build_view(settings: Settings) -> AnalyticsView:
             challenger = (record.minutes or 0, record.competition_id)
             if challenger <= incumbent:
                 view.competitions[record.competition_id] = record.competition_name
-                population.append(
-                    PlayerMetrics(
-                        player_key=record.player_key,
-                        position_group=record.position_group,
-                        competition_id=record.competition_id,
-                        season_id=record.comparable_season,
-                        metrics=metrics,
-                        # Still in its own competition's population, and not in
-                        # any cross-competition one: the player is already
-                        # there once, through the row below.
-                        is_primary=False,
+                if inferred is None:
+                    population.append(
+                        PlayerMetrics(
+                            player_key=record.player_key,
+                            position_group=record.position_group,
+                            competition_id=record.competition_id,
+                            season_id=record.comparable_season,
+                            metrics=metrics,
+                            # Still in its own competition's population, and not
+                            # in any cross-competition one: the player is already
+                            # there once, through the row below.
+                            is_primary=False,
+                        )
                     )
-                )
                 continue
 
         if existing is not None:
@@ -437,7 +459,11 @@ def build_view(settings: Settings) -> AnalyticsView:
             season_id=record.comparable_season,
             metrics=metrics,
         )
-        population.append(record_metrics)
+        # An estimated group is a ranking applied TO the player, not a fact the
+        # group is made of: about one in twenty is wrong, and a wrong one in the
+        # population would move the percentile of every real member beside it.
+        if inferred is None:
+            population.append(record_metrics)
         player_metrics[record.player_key] = record_metrics
         candidates[record.player_key] = SimilarityCandidate(
             player_key=record.player_key,
@@ -464,6 +490,9 @@ def build_view(settings: Settings) -> AnalyticsView:
             note="players with more than one competition; the most-played season is shown",
         )
 
+    view.players_with_inferred_position = sum(
+        1 for record in view.players.values() if record.position_group_inferred
+    )
     view.players_without_position = skipped_no_position
     if skipped_no_position:
         log.warning(
@@ -487,7 +516,12 @@ def build_view(settings: Settings) -> AnalyticsView:
     # what decides `best`: raw scores from differently weighted roles do not
     # share a scale, and comparing them directly compares distributions rather
     # than players. See `normalise_fits`.
-    view.best_roles = normalise_fits(raw_fits)
+    view.best_roles = normalise_fits(
+        raw_fits,
+        not_in_distribution=frozenset(
+            key for key, record in view.players.items() if record.position_group_inferred
+        ),
+    )
 
     view.build_seconds = time.perf_counter() - started
     log.info(

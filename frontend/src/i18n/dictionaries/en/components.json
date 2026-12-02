@@ -2,6 +2,12 @@
   "playerLine": {
     "nowAt": "now: {club}"
   },
+  "inferredGroup": {
+    "badge": "{group} · inferred",
+    "badgeHint": "The provider only says \"{label}\". This group was estimated from the player's statistics ({confidence}% sure) and may be wrong.",
+    "noteTitle": "Position group inferred",
+    "note": "The data provider only says \"{label}\", which covers more than one position. We estimated {group} from this player's statistics, with {confidence}% confidence, and the estimate can be wrong. The percentiles compare this player with {groupPlural}, but the player is not counted among them."
+  },
   "dataConfidence": {
     "title": "Data confidence",
     "tooltipLabel": "What is data confidence?",
