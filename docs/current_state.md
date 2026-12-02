@@ -1435,6 +1435,16 @@ section claimed `3a9bc9c` *was* `main`, and the merge that published it made
 that false the same minute. A reader who needs the tip runs
 `git ls-remote origin refs/heads/main`.
 
+**The audit bundles named in this file and in `SECURITY_REPORT.md` are no longer
+in the repository root.** On 2 December 2026 the untracked capture folders and
+zips (`auditoria_*`, `capturas_*`, `prints*`, `qa_final_*`,
+`football_validation_audit*`, 727 MB, none of it in git) were deleted from the
+working directory. Their text (reports, notes, `.json` results and the
+validation scripts) was kept on the owner's machine in
+`Desktop\arquivo_auditorias`, outside the repository. The images were not
+kept. A name cited here points at that archive, not at a path that exists in a
+fresh clone — and in a fresh clone it never did, since all of it was ignored.
+
 ## The cadence, as it stands in `pipeline.yml`
 
 ```
