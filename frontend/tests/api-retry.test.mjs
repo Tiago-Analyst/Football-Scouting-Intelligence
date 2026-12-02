@@ -30,7 +30,10 @@ function flaky(failures, answer = "ok") {
 test("a stall that clears is retried, and the answer comes back", async () => {
   const { state, attempt } = flaky(1);
   const waits = [];
-  const result = await withRetries(attempt, { retryable: always, sleep: async (ms) => waits.push(ms) });
+  const result = await withRetries(attempt, {
+    retryable: always,
+    sleep: async (ms) => waits.push(ms),
+  });
   assert.equal(result, "ok");
   assert.equal(state.calls, 2);
   assert.deepEqual(waits, [1_000]);
@@ -69,9 +72,53 @@ test("the worst case fits inside the 60 seconds Next gives one page", () => {
   assert.ok(worst < 60_000, `${worst} ms would outlast staticPageGenerationTimeout`);
 });
 
+test("a retry is reported before its wait, and a recovery once", async () => {
+  const { attempt } = flaky(2);
+  const retries = [];
+  const recovered = [];
+  await withRetries(attempt, {
+    retryable: always,
+    sleep: async () => {},
+    onRetry: (n, error, waitMs) => retries.push([n, error.message, waitMs]),
+    onRecovered: (n) => recovered.push(n),
+  });
+  assert.deepEqual(retries, [
+    [1, "stall 1", 1_000],
+    [2, "stall 2", 3_000],
+  ]);
+  assert.deepEqual(recovered, [2]);
+});
+
+test("nothing is reported for an answer on the first try, or for a give-up", async () => {
+  const events = [];
+  const report = {
+    onRetry: () => events.push("retry"),
+    onRecovered: () => events.push("recovered"),
+  };
+  await withRetries(flaky(0).attempt, { retryable: always, sleep: async () => {}, ...report });
+  assert.deepEqual(events, []);
+  await assert.rejects(
+    withRetries(flaky(99).attempt, { retryable: always, sleep: async () => {}, ...report }),
+  );
+  assert.deepEqual(events, ["retry", "retry"], "two retries were reported, and no recovery");
+});
+
+test("the build log names the path and the code, never the query or the URL", () => {
+  const api = read("src/lib/api.ts");
+  assert.match(api, /const where = path\.split\("\?"\)\[0\];/);
+  assert.match(
+    api,
+    /\[api-retry\] GET \$\{where\} failed \(\$\{error instanceof ApiError \? error\.code : "unknown"\}\)/,
+  );
+  assert.equal(/\[api-retry\][^`]*\$\{url\}/.test(api), false, "the log must not print the URL");
+});
+
 test("only a GET during the build is retried, and the attempt is bounded", () => {
   const api = read("src/lib/api.ts");
   assert.match(api, /\(options\.method \?\? "GET"\) !== "GET" \|\| !isBuildPhase\(\)/);
-  assert.match(api, /Math\.min\(options\.signalTimeoutMs \?\? DEFAULT_TIMEOUT_MS, ATTEMPT_TIMEOUT_MS\)/);
+  assert.match(
+    api,
+    /Math\.min\(options\.signalTimeoutMs \?\? DEFAULT_TIMEOUT_MS, ATTEMPT_TIMEOUT_MS\)/,
+  );
   assert.match(api, /error instanceof ApiError && isTransient\(error\.status\)/);
 });
