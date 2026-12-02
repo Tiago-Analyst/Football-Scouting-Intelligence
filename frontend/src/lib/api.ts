@@ -11,7 +11,7 @@
  */
 import "server-only";
 
-import { ATTEMPT_TIMEOUT_MS, isTransient, withRetries } from "@/lib/api-retry";
+import { ATTEMPT_TIMEOUT_MS, isNextBailout, isTransient, withRetries } from "@/lib/api-retry";
 import { buildTokenHeader, isBuildPhase } from "@/lib/build-access";
 import type { ApiErrorBody } from "@/types/api";
 
@@ -37,8 +37,10 @@ export class ApiError extends Error {
     readonly code: string,
     /** Whatever the envelope carried beside the code — a length, a count. */
     readonly details: Record<string, unknown> = {},
+    /** What `fetch` threw, when there was one; the retry reads it. */
+    cause?: unknown,
   ) {
-    super(message);
+    super(message, cause === undefined ? undefined : { cause });
     this.name = "ApiError";
   }
 }
@@ -134,7 +136,8 @@ export async function apiFetchWithHeaders<T>(
   // and no URL, only the path and the error code.
   const where = path.split("?")[0];
   return withRetries(() => fetchOnce<T>(path, attempt), {
-    retryable: (error) => error instanceof ApiError && isTransient(error.status),
+    retryable: (error) =>
+      error instanceof ApiError && !isNextBailout(error.cause) && isTransient(error.status),
     onRetry: (retryNumber, error, waitMs) =>
       console.warn(
         `[api-retry] GET ${where} failed (${error instanceof ApiError ? error.code : "unknown"}); ` +
@@ -183,6 +186,8 @@ async function fetchOnce<T>(path: string, options: ApiFetchOptions): Promise<Api
       `Could not reach the API at ${url}: ${reason}`,
       0,
       timedOut ? "timeout" : "network_error",
+      {},
+      cause,
     );
   }
 

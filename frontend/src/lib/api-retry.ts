@@ -30,6 +30,25 @@ export function isTransient(status: number): boolean {
   return status === 0 || TRANSIENT_STATUSES.includes(status);
 }
 
+/**
+ * Next's own signal that a route cannot be prerendered, not a failure to retry.
+ *
+ * During `next build`, an uncached `fetch` in a route being prerendered throws
+ * a `DynamicServerError` (digest `DYNAMIC_SERVER_USAGE`) so that Next can mark
+ * the route dynamic. It is thrown by `fetch` itself, no request is made, and
+ * repeating it cannot change the answer. Seen in the build log of 2 December
+ * 2026: `/data-quality` and `/health`, the two uncached calls, "failed" three
+ * times each and cost seconds in retries that were never going to work.
+ */
+export function isNextBailout(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    error.digest === "DYNAMIC_SERVER_USAGE"
+  );
+}
+
 interface RetryOptions {
   /** Whether this error deserves another attempt. */
   retryable: (error: unknown) => boolean;

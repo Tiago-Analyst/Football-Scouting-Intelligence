@@ -4,11 +4,13 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import test from "node:test";
 
 import {
   ATTEMPT_TIMEOUT_MS,
   RETRY_DELAYS_MS,
+  isNextBailout,
   isTransient,
   withRetries,
 } from "../src/lib/api-retry.ts";
@@ -113,6 +115,42 @@ test("the build log names the path and the code, never the query or the URL", ()
   assert.equal(/\[api-retry\][^`]*\$\{url\}/.test(api), false, "the log must not print the URL");
 });
 
+test("Next's own prerender bailout is recognised, and a real failure is not", () => {
+  // Built from Next's actual class, so a Next upgrade that renamed the digest
+  // would fail here instead of silently bringing the wasted retries back.
+  const { DynamicServerError } = createRequire(import.meta.url)(
+    "next/dist/client/components/hooks-server-context.js",
+  );
+  assert.equal(
+    isNextBailout(new DynamicServerError("no-store fetch /health /[lang]/status")),
+    true,
+  );
+  assert.equal(isNextBailout({ digest: "DYNAMIC_SERVER_USAGE" }), true);
+
+  const timeout = new Error("The operation was aborted due to timeout");
+  timeout.name = "TimeoutError";
+  for (const error of [
+    timeout,
+    new Error("fetch failed"),
+    { digest: "OTHER" },
+    null,
+    undefined,
+    "x",
+  ]) {
+    assert.equal(isNextBailout(error), false, String(error));
+  }
+});
+
+test("the bailout is not retried, but the wrapped error still carries it", () => {
+  const api = read("src/lib/api.ts");
+  assert.match(
+    api,
+    /error instanceof ApiError && !isNextBailout\(error\.cause\) && isTransient\(error\.status\)/,
+  );
+  assert.match(api, /timedOut \? "timeout" : "network_error",\s*\{\},\s*cause,/);
+  assert.match(api, /super\(message, cause === undefined \? undefined : \{ cause \}\)/);
+});
+
 test("only a GET during the build is retried, and the attempt is bounded", () => {
   const api = read("src/lib/api.ts");
   assert.match(api, /\(options\.method \?\? "GET"\) !== "GET" \|\| !isBuildPhase\(\)/);
@@ -120,5 +158,5 @@ test("only a GET during the build is retried, and the attempt is bounded", () =>
     api,
     /Math\.min\(options\.signalTimeoutMs \?\? DEFAULT_TIMEOUT_MS, ATTEMPT_TIMEOUT_MS\)/,
   );
-  assert.match(api, /error instanceof ApiError && isTransient\(error\.status\)/);
+  assert.match(api, /isTransient\(error\.status\)/);
 });
