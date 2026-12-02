@@ -129,8 +129,21 @@ export async function apiFetchWithHeaders<T>(
     ...options,
     signalTimeoutMs: Math.min(options.signalTimeoutMs ?? DEFAULT_TIMEOUT_MS, ATTEMPT_TIMEOUT_MS),
   };
+  // Logged, because a retry that works is silent: without these lines a build
+  // that passed cannot say whether the retry or luck passed it. No query string
+  // and no URL, only the path and the error code.
+  const where = path.split("?")[0];
   return withRetries(() => fetchOnce<T>(path, attempt), {
     retryable: (error) => error instanceof ApiError && isTransient(error.status),
+    onRetry: (retryNumber, error, waitMs) =>
+      console.warn(
+        `[api-retry] GET ${where} failed (${error instanceof ApiError ? error.code : "unknown"}); ` +
+          `retry ${retryNumber} in ${waitMs / 1000}s`,
+      ),
+    onRecovered: (retries) =>
+      console.warn(
+        `[api-retry] GET ${where} answered after ${retries} retr${retries === 1 ? "y" : "ies"}`,
+      ),
   });
 }
 

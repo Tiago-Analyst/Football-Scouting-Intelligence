@@ -36,6 +36,10 @@ interface RetryOptions {
   delaysMs?: readonly number[];
   /** Injected so a test does not wait. */
   sleep?: (ms: number) => Promise<void>;
+  /** Called before each wait, so a build log can say a retry happened. */
+  onRetry?: (retryNumber: number, error: unknown, waitMs: number) => void;
+  /** Called once when an attempt succeeds after at least one retry. */
+  onRecovered?: (retries: number) => void;
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -43,15 +47,18 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 /** Run `attempt`, again after each wait while it fails in a way worth retrying. */
 export async function withRetries<T>(
   attempt: () => Promise<T>,
-  { retryable, delaysMs = RETRY_DELAYS_MS, sleep = wait }: RetryOptions,
+  { retryable, delaysMs = RETRY_DELAYS_MS, sleep = wait, onRetry, onRecovered }: RetryOptions,
 ): Promise<T> {
   for (let tried = 0; ; tried++) {
     try {
-      return await attempt();
+      const result = await attempt();
+      if (tried > 0) onRecovered?.(tried);
+      return result;
     } catch (error) {
       // The last attempt's failure is the answer; so is any failure that a
       // second try would only repeat.
       if (tried >= delaysMs.length || !retryable(error)) throw error;
+      onRetry?.(tried + 1, error, delaysMs[tried]);
       await sleep(delaysMs[tried]);
     }
   }
