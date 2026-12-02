@@ -179,7 +179,11 @@ async function fetchOnce<T>(path: string, options: ApiFetchOptions): Promise<Api
     try {
       parsed = JSON.parse(text);
     } catch {
-      throw new ApiError("API returned a malformed JSON response.", response.status, "bad_response");
+      throw new ApiError(
+        "API returned a malformed JSON response.",
+        response.status,
+        "bad_response",
+      );
     }
   }
 
