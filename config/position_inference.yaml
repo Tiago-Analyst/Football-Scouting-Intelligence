@@ -26,6 +26,19 @@
 #   Forward:  trained on 121 FORWARD and 200 WINGER; tested on 92.
 #     accuracy 87.0%; at confidence >= 0.8: 92.6% on 88% of players.
 #
+# A player is read by the FIRST tier whose features he has all of, and by no
+# other: a tier is tried in order, and an unsure answer does not fall through
+# to a poorer one. Each lower tier was measured the same way (trained on 4/5,
+# tested on 1/5, weights as measured):
+#
+#   Defender without crosses and dispossessed (10 features): tested on 202.
+#     accuracy 94.1%; at confidence >= 0.8: ~97% on 91% of players.
+#   Forward without blocks (11 features): tested on 133.
+#     accuracy 88.7%; at confidence >= 0.8: 92.3% on 88% of players.
+#
+# Tiers with fewer features (6 and 7) were measured too and are NOT used: they
+# reached 94.8% on 79% and 95.9% on 66% of players, which is less than these.
+#
 # LIMITS, which are the reason every inferred player is marked on the site:
 #   - the test sets are small (about +-3.5 points for defenders, +-7 forwards);
 #   - the training players come from leagues Transfermarkt covers, so the
@@ -39,26 +52,71 @@
 min_confidence: 0.8
 min_recorded_minutes: 900
 
-features:
-  - crosses_per90
-  - clearances_per90
-  - aerial_duels_won_per90
-  - tackles_per90
-  - interceptions_per90
-  - blocks_per90
-  - dribbles_per90
-  - dispossessed_per90
-  - key_passes_per90
-  - passes_per90
-  - shots_per90
-  - fouls_drawn_per90
-
 models:
   Defender:
     classes: [CB, FB_WB]
-    weights: [5.2840, -3.3172, -1.0965, 1.3429, 0.4788, -2.6782, 1.6643, 1.8955, 1.3496, -3.2633, -1.6477, 1.4774]
-    bias: 11.8628
+    tiers:
+      - features:
+          - crosses_per90
+          - clearances_per90
+          - aerial_duels_won_per90
+          - tackles_per90
+          - interceptions_per90
+          - blocks_per90
+          - dribbles_per90
+          - dispossessed_per90
+          - key_passes_per90
+          - passes_per90
+          - shots_per90
+          - fouls_drawn_per90
+        weights: [5.2840, -3.3172, -1.0965, 1.3429, 0.4788, -2.6782, 1.6643, 1.8955, 1.3496, -3.2633, -1.6477, 1.4774]
+        bias: 11.8628
+      # No crosses and no dispossessions: FootyStats leaves a rate out when it
+      # is zero, so this is mostly the centre-back who never crosses.
+      - features:
+          - clearances_per90
+          - aerial_duels_won_per90
+          - tackles_per90
+          - interceptions_per90
+          - blocks_per90
+          - dribbles_per90
+          - key_passes_per90
+          - passes_per90
+          - shots_per90
+          - fouls_drawn_per90
+        weights: [-3.6859, -1.5303, 2.1373, 0.4789, -3.5940, 3.5950, 8.2383, -4.4398, -1.3100, 1.3124]
+        bias: 17.0441
   Forward:
     classes: [FORWARD, WINGER]
-    weights: [3.2505, -0.2332, -2.9449, 1.7014, 2.0279, -5.6368, 2.1438, -1.4758, -0.6774, 1.2182, -4.5322, 0.2078]
-    bias: -0.5243
+    tiers:
+      - features:
+          - crosses_per90
+          - clearances_per90
+          - aerial_duels_won_per90
+          - tackles_per90
+          - interceptions_per90
+          - blocks_per90
+          - dribbles_per90
+          - dispossessed_per90
+          - key_passes_per90
+          - passes_per90
+          - shots_per90
+          - fouls_drawn_per90
+        weights: [3.2505, -0.2332, -2.9449, 1.7014, 2.0279, -5.6368, 2.1438, -1.4758, -0.6774, 1.2182, -4.5322, 0.2078]
+        bias: -0.5243
+      # Without blocks. Fitted with WINGER as the first class, so the weights
+      # below are that fit with every sign flipped to put FORWARD first.
+      - features:
+          - crosses_per90
+          - aerial_duels_won_per90
+          - tackles_per90
+          - interceptions_per90
+          - dribbles_per90
+          - dispossessed_per90
+          - key_passes_per90
+          - passes_per90
+          - shots_per90
+          - fouls_drawn_per90
+          - clearances_per90
+        weights: [2.9179, -3.1252, 1.2547, 0.8411, 1.8973, -1.6094, -0.7893, 0.3217, -3.9823, 0.4057, -0.3979]
+        bias: 2.1552
