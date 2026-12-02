@@ -431,8 +431,24 @@ out of the site.
 The model is a linear discriminant on twelve per-90 rates (crosses, clearances,
 aerial duels won, tackles, interceptions, blocks, dribbles, dispossessions, key
 passes, passes, shots, fouls drawn), fitted on players whose group Transfermarkt
-gave. A player is placed only with 900 or more recorded minutes, every rate
-present, and at least 80% confidence.
+gave. A player is placed only with 900 or more recorded minutes, every rate of
+the model present, and at least 80% confidence.
+
+FootyStats leaves a rate out when it is zero, so a centre-back who never crosses
+has no crosses figure. Such a player is read by a second model fitted without the
+missing rates, never by guessing the rate as zero:
+
+| Label | Without | Measured on players not seen in training |
+| --- | --- | --- |
+| Defender | crosses, dispossessions (10 rates) | 94.1% (202 players); about 97% where 80% sure, covering 91% of them |
+| Forward | blocks (11 rates) | 88.7% (133 players); 92.3% where 80% sure, covering 88% of them |
+
+The richest model the player has every rate for decides, and an unsure answer
+does not fall through to a poorer one. Models with six and seven rates were
+measured too and are not used: they covered fewer players and were no more
+accurate. About 90 players on 2 December 2026 are placed this way that the
+twelve-rate model could not place (estimated on the training weights, not
+counted in the site).
 
 An estimated player is **ranked against the population of the group they were
 placed in and is not counted in it**: the same applies to the role-fit

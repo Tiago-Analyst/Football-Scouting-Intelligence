@@ -18,6 +18,7 @@ from app.analytics.position_inference import (
     InferredPosition,
     PositionInferrer,
     _Model,
+    _Tier,
     default_inferrer,
     load_inferrer,
 )
@@ -118,6 +119,63 @@ class TestWhatItEstimates:
         assert 0.5 <= found.confidence <= 1.0
 
 
+class TestAPlayerWithFewerRates:
+    """FootyStats leaves a rate out when it is zero, so a centre-back who never
+    crosses has no crosses at all. He is read by the tier without it."""
+
+    @pytest.mark.parametrize(
+        ("label", "profile", "missing", "expected"),
+        [
+            ("Defender", CENTRE_BACK, ("crosses_per90", "dispossessed_per90"), PositionGroup.CB),
+            ("Defender", FULL_BACK, ("crosses_per90", "dispossessed_per90"), PositionGroup.FB_WB),
+            ("Forward", WINGER, ("blocks_per90",), PositionGroup.WINGER),
+            ("Forward", STRIKER, ("blocks_per90",), PositionGroup.FORWARD),
+        ],
+    )
+    def test_the_lower_tier_reads_the_same_player_the_same_way(
+        self,
+        inferrer: PositionInferrer,
+        label: str,
+        profile: dict,
+        missing: tuple[str, ...],
+        expected: PositionGroup,
+    ) -> None:
+        reduced = {k: v for k, v in profile.items() if k not in missing}
+        found = inferrer.infer(label, metrics(reduced))
+        assert found is not None
+        assert found.group is expected
+
+    def test_the_richest_tier_wins_when_a_player_has_everything(
+        self, inferrer: PositionInferrer
+    ) -> None:
+        """A full profile is read by tier 1 even though tier 2 could read it."""
+        model = inferrer.models["Defender"]
+        only_the_lower = replace(
+            inferrer, models={"Defender": replace(model, tiers=model.tiers[1:])}
+        )
+        full = inferrer.infer("Defender", metrics(CENTRE_BACK))
+        lower = only_the_lower.infer("Defender", metrics(CENTRE_BACK))
+        assert full is not None and lower is not None
+        assert full.confidence != lower.confidence
+
+    def test_an_unsure_answer_does_not_fall_through_to_a_poorer_tier(self) -> None:
+        unsure_then_sure = PositionInferrer(
+            min_confidence=0.8,
+            min_recorded_minutes=0,
+            models={
+                "Defender": _Model(
+                    classes=(PositionGroup.CB, PositionGroup.FB_WB),
+                    tiers=(
+                        _Tier(features=("crosses_per90",), weights=(1.0,), bias=0.0),
+                        _Tier(features=("clearances_per90",), weights=(1.0,), bias=9.0),
+                    ),
+                )
+            },
+        )
+        rates = DerivedMetrics(minutes=1, crosses_per90=0.0, clearances_per90=0.0)
+        assert unsure_then_sure.infer("Defender", rates) is None
+
+
 class TestWhenItStaysSilent:
     def test_a_midfielder_is_never_estimated(self, inferrer: PositionInferrer) -> None:
         """The label covers four groups and the method reached 61% on it."""
@@ -138,22 +196,28 @@ class TestWhenItStaysSilent:
         assert inferrer.infer("Defender", metrics(CENTRE_BACK, minutes=0)) is None
         assert inferrer.infer("Defender", DerivedMetrics(**CENTRE_BACK)) is None
 
-    def test_one_missing_rate_is_refused_rather_than_read_as_zero(
+    def test_a_rate_every_tier_needs_is_refused_rather_than_read_as_zero(
         self, inferrer: PositionInferrer
     ) -> None:
-        for name in inferrer.features:
-            incomplete = {k: v for k, v in CENTRE_BACK.items() if k != name}
-            assert inferrer.infer("Defender", metrics(incomplete)) is None, name
+        for label, profile in (("Defender", CENTRE_BACK), ("Forward", STRIKER)):
+            tiers = inferrer.models[label].tiers
+            needed = set(tiers[0].features)
+            for tier in tiers[1:]:
+                needed &= set(tier.features)
+            assert needed, label
+            for name in needed:
+                incomplete = {k: v for k, v in profile.items() if k != name}
+                assert inferrer.infer(label, metrics(incomplete)) is None, (label, name)
 
     def test_an_unsure_estimate_is_no_estimate(self) -> None:
         """Never the likelier class: below the bar, nothing."""
         undecided = PositionInferrer(
             min_confidence=0.8,
             min_recorded_minutes=0,
-            features=("crosses_per90",),
             models={
                 "Defender": _Model(
-                    classes=(PositionGroup.CB, PositionGroup.FB_WB), weights=(1.0,), bias=-0.7
+                    classes=(PositionGroup.CB, PositionGroup.FB_WB),
+                    tiers=(_Tier(features=("crosses_per90",), weights=(1.0,), bias=-0.7),),
                 )
             },
         )
@@ -167,13 +231,27 @@ class TestWhenItStaysSilent:
 
 
 class TestTheConfiguration:
-    def test_each_model_has_one_weight_per_feature(self, inferrer: PositionInferrer) -> None:
+    def test_each_tier_has_one_weight_per_feature(self, inferrer: PositionInferrer) -> None:
         for label, model in inferrer.models.items():
-            assert len(model.weights) == len(inferrer.features), label
+            for tier in model.tiers:
+                assert len(tier.weights) == len(tier.features), label
 
     def test_every_feature_is_a_real_derived_metric(self, inferrer: PositionInferrer) -> None:
-        for name in inferrer.features:
-            assert name in DerivedMetrics.model_fields, name
+        for model in inferrer.models.values():
+            for tier in model.tiers:
+                for name in tier.features:
+                    assert name in DerivedMetrics.model_fields, name
+
+    def test_tiers_run_from_the_richest_and_each_lower_one_asks_for_less(
+        self, inferrer: PositionInferrer
+    ) -> None:
+        """The order is the rule: reading them the other way round would send
+        every full profile to the poorest model."""
+        for label, model in inferrer.models.items():
+            richest = set(model.tiers[0].features)
+            for tier in model.tiers[1:]:
+                assert set(tier.features) < richest, label
+                assert len(tier.features) < len(model.tiers[0].features), label
 
     def test_the_estimated_groups_are_the_two_it_was_measured_on(
         self, inferrer: PositionInferrer
@@ -187,8 +265,9 @@ class TestTheConfiguration:
     def test_a_weight_count_that_does_not_match_is_refused(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
         broken = tmp_path / "broken.yaml"
         broken.write_text(
-            "min_confidence: 0.8\nmin_recorded_minutes: 900\nfeatures: [crosses_per90]\n"
-            "models:\n  Defender:\n    classes: [CB, FB_WB]\n    weights: [1.0, 2.0]\n    bias: 0\n",
+            "min_confidence: 0.8\nmin_recorded_minutes: 900\n"
+            "models:\n  Defender:\n    classes: [CB, FB_WB]\n    tiers:\n"
+            "      - features: [crosses_per90]\n        weights: [1.0, 2.0]\n        bias: 0\n",
             encoding="utf-8",
         )
         with pytest.raises(ValueError, match="weights"):

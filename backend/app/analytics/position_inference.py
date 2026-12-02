@@ -39,10 +39,19 @@ class InferredPosition:
 
 
 @dataclass(frozen=True)
-class _Model:
-    classes: tuple[PositionGroup, PositionGroup]
+class _Tier:
+    """One fitted model over its own set of features."""
+
+    features: tuple[str, ...]
     weights: tuple[float, ...]
     bias: float
+
+
+@dataclass(frozen=True)
+class _Model:
+    classes: tuple[PositionGroup, PositionGroup]
+    #: Richest first. A player is read by the first tier he has every feature of.
+    tiers: tuple[_Tier, ...]
 
 
 @dataclass(frozen=True)
@@ -51,7 +60,6 @@ class PositionInferrer:
 
     min_confidence: float
     min_recorded_minutes: int
-    features: tuple[str, ...]
     models: dict[str, _Model]
 
     def infer(self, raw_position: str | None, metrics: DerivedMetrics) -> InferredPosition | None:
@@ -59,8 +67,9 @@ class PositionInferrer:
 
         None for a label that is not configured (including every specific one),
         for a player with too little detailed football behind the rates, for a
-        missing feature, and for a result below `min_confidence`. Never a
-        fallback to the likelier class: an unsure answer is no answer.
+        player missing the features of every tier, and for a result below
+        `min_confidence`. Never a fallback to the likelier class, and never to a
+        poorer tier after an unsure answer: an unsure answer is no answer.
         """
         model = self.models.get(raw_position or "")
         if model is None:
@@ -68,10 +77,16 @@ class PositionInferrer:
         if (metrics.minutes or 0) < self.min_recorded_minutes:
             return None
 
-        score = model.bias
-        for weight, name in zip(model.weights, self.features, strict=True):
+        tier = next(
+            (t for t in model.tiers if all(getattr(metrics, f) is not None for f in t.features)),
+            None,
+        )
+        if tier is None:
+            return None
+        score = tier.bias
+        for weight, name in zip(tier.weights, tier.features, strict=True):
             value = getattr(metrics, name)
-            if value is None or value < 0:
+            if value < 0:
                 return None
             score += weight * math.log1p(value)
 
@@ -93,20 +108,20 @@ def load_inferrer(path: Path = INFERENCE_PATH) -> PositionInferrer | None:
     if not path.exists():
         return None
     loaded: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    features = tuple(str(name) for name in loaded["features"])
     models: dict[str, _Model] = {}
     for label, spec in (loaded.get("models") or {}).items():
-        weights = tuple(float(w) for w in spec["weights"])
-        if len(weights) != len(features):
-            raise ValueError(f"{label}: {len(weights)} weights for {len(features)} features")
+        tiers = []
+        for tier in spec["tiers"]:
+            features = tuple(str(name) for name in tier["features"])
+            weights = tuple(float(w) for w in tier["weights"])
+            if len(weights) != len(features):
+                raise ValueError(f"{label}: {len(weights)} weights for {len(features)} features")
+            tiers.append(_Tier(features=features, weights=weights, bias=float(tier["bias"])))
         first, second = (PositionGroup(c) for c in spec["classes"])
-        models[str(label)] = _Model(
-            classes=(first, second), weights=weights, bias=float(spec["bias"])
-        )
+        models[str(label)] = _Model(classes=(first, second), tiers=tuple(tiers))
     return PositionInferrer(
         min_confidence=float(loaded["min_confidence"]),
         min_recorded_minutes=int(loaded["min_recorded_minutes"]),
-        features=features,
         models=models,
     )
 
