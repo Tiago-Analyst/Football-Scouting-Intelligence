@@ -322,6 +322,8 @@ def to_summary(record: PlayerRecord, view: AnalyticsView) -> PlayerSummary:
         age=record.age,
         position_group=record.position_group.value,
         raw_position=record.raw_position,
+        position_group_inferred=record.position_group_inferred,
+        position_inference_confidence=record.position_inference_confidence,
         club=record.current_club_name,
         competition=record.competition_name,
         current_competition=_readable_competition(record.current_competition_name),

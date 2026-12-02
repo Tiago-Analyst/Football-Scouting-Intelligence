@@ -2,6 +2,12 @@
   "playerLine": {
     "nowAt": "agora: {club}"
   },
+  "inferredGroup": {
+    "badge": "{group} · inferido",
+    "badgeHint": "O fornecedor só diz \"{label}\". Este grupo foi estimado a partir das estatísticas do jogador (com {confidence}% de confiança) e pode estar errado.",
+    "noteTitle": "Grupo de posição inferido",
+    "note": "O fornecedor de dados só diz \"{label}\", o que abrange mais do que uma posição. Estimámos {group} a partir das estatísticas deste jogador, com {confidence}% de confiança, e a estimativa pode estar errada. Os percentis comparam este jogador com {groupPlural}, mas o jogador não conta entre eles."
+  },
   "dataConfidence": {
     "title": "Confiança nos dados",
     "tooltipLabel": "O que é a confiança nos dados?",

@@ -353,7 +353,9 @@ class RoleFit:
         return ROLE_SCORE_MEANING
 
 
-def normalise_fits(fits: dict[str, RoleFit]) -> dict[str, RoleFit]:
+def normalise_fits(
+    fits: dict[str, RoleFit], *, not_in_distribution: frozenset[str] = frozenset()
+) -> dict[str, RoleFit]:
     """Place every raw role score within its own role's distribution.
 
     WHY THIS EXISTS
@@ -392,8 +394,14 @@ def normalise_fits(fits: dict[str, RoleFit]) -> dict[str, RoleFit]:
     # forbids. Partial scores are therefore neither placed nor used to place
     # anyone else; their raw fit is reported and the percentile is withheld
     # with the reason attached.
+    #
+    # A key in `not_in_distribution` is placed within it and not counted in it:
+    # a player whose position group is an estimate is ranked like anybody else,
+    # but must not move where everybody else lands.
     by_role: dict[str, list[float]] = defaultdict(list)
-    for fit in fits.values():
+    for key, fit in fits.items():
+        if key in not_in_distribution:
+            continue
         for score in fit.all_scores:
             if score.score is not None and score.is_full:
                 by_role[score.key].append(score.score)

@@ -118,12 +118,14 @@ test("the filter uses the text form, because an option cannot hold an element", 
 });
 
 test("the provider's position vocabulary is mapped, and falls through intact", () => {
-  // Thirteen strings, a closed set. Anything outside it must still render -
-  // a value the provider adds tomorrow should be visible, not swallowed.
+  // Thirteen Transfermarkt strings and the two generic FootyStats ones
+  // (Defender, Forward) a player carries until their group is estimated. A
+  // closed set: anything outside it must still render - a value the provider
+  // adds tomorrow should be visible, not swallowed.
   assert.match(positionName, /mapped \?\? raw/);
   for (const locale of ["en", "pt"]) {
     const positions = glossary(locale).providerPositions;
-    assert.equal(Object.keys(positions).length, 13, `${locale} lost a provider position`);
+    assert.equal(Object.keys(positions).length, 15, `${locale} lost a provider position`);
   }
 });
 

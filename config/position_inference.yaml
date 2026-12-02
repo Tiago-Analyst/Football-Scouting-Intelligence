@@ -1,0 +1,64 @@
+# Position-group inference for players whose provider label is generic.
+#
+# FootyStats reports `Defender`, `Midfielder` or `Forward` for players it could
+# not match to a Transfermarkt `sub_position`. `position_mapping.yaml` leaves
+# those unmapped on purpose: a label that covers two groups cannot be mapped
+# without a guess. This file is that guess, made measurable.
+#
+# Only two decisions are inferred, because only these two were accurate enough
+# when measured on players whose group is known:
+#
+#   Defender -> CB or FB_WB
+#   Forward  -> FORWARD or WINGER
+#
+# `Midfielder` is NOT inferred. It covers DM, CM, AM and WINGER, and the same
+# method reached 61% on it. Those players stay out of the site, as before.
+#
+# HOW THE MODEL WAS MADE (2 December 2026, production data)
+#
+# Linear discriminant analysis on the players whose group Transfermarkt gave,
+# with 900+ recorded minutes and every feature present. Trained on 4/5 of them
+# (`abs(hashtext(player_id)) % 5 <> 0`) and measured on the other 1/5, which the
+# model never saw. The weights below are the ones that were measured.
+#
+#   Defender: trained on 324 CB and 356 FB_WB; tested on 168.
+#     accuracy 94.6%; at confidence >= 0.8: 96.2% on 95% of players.
+#   Forward:  trained on 121 FORWARD and 200 WINGER; tested on 92.
+#     accuracy 87.0%; at confidence >= 0.8: 92.6% on 88% of players.
+#
+# LIMITS, which are the reason every inferred player is marked on the site:
+#   - the test sets are small (about +-3.5 points for defenders, +-7 forwards);
+#   - the training players come from leagues Transfermarkt covers, so the
+#     accuracy in other leagues was not measured;
+#   - it was trained early in a season, with few players above 900 minutes.
+# Re-measure when the season has more minutes, and before changing any number.
+#
+# A feature is `ln(1 + per-90)`, where the per-90 is the one in `metrics.py`. A
+# score above zero is the SECOND class; its probability is the logistic of it.
+
+min_confidence: 0.8
+min_recorded_minutes: 900
+
+features:
+  - crosses_per90
+  - clearances_per90
+  - aerial_duels_won_per90
+  - tackles_per90
+  - interceptions_per90
+  - blocks_per90
+  - dribbles_per90
+  - dispossessed_per90
+  - key_passes_per90
+  - passes_per90
+  - shots_per90
+  - fouls_drawn_per90
+
+models:
+  Defender:
+    classes: [CB, FB_WB]
+    weights: [5.2840, -3.3172, -1.0965, 1.3429, 0.4788, -2.6782, 1.6643, 1.8955, 1.3496, -3.2633, -1.6477, 1.4774]
+    bias: 11.8628
+  Forward:
+    classes: [FORWARD, WINGER]
+    weights: [3.2505, -0.2332, -2.9449, 1.7014, 2.0279, -5.6368, 2.1438, -1.4758, -0.6774, 1.2182, -4.5322, 0.2078]
+    bias: -0.5243

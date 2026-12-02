@@ -13,6 +13,7 @@ import { SearchFailed } from "@/components/ui/SearchFailed";
 import { Callout, EmptyState, ErrorState } from "@/components/ui/States";
 import { Table, TableWrap, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { InferredGroupBadge } from "@/components/player/InferredGroup";
 import { positionName } from "@/components/player/PositionName";
 import { RoleName, roleLabel } from "@/components/player/RoleName";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -199,6 +200,7 @@ export default async function PlayerSearchPage(props: PageProps<"/[lang]/players
                 ] ??
                 player.position_group}
             </span>
+            <InferredGroupBadge t={t} player={player} />
             {player.minutes !== null ? (
               <SampleSizeBadge
                 band={player.sample_band}

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { ContractDate } from "@/components/player/ContractDate";
+import { InferredGroupBadge, InferredGroupNote } from "@/components/player/InferredGroup";
 
 import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/ui/AppLink";
@@ -160,6 +161,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
                 ] ??
                 player.position_group}
             </span>
+            <InferredGroupBadge t={t} player={player} />
             {player.nationality ? (
               <>
                 <Sep />
@@ -216,6 +218,10 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
 
       {/* Before the numbers, what the numbers are about. */}
       <PlayerContext player={player} />
+
+      {/* An estimated group changes what every percentile below compares
+          against, so it is said before them, not left to a tooltip. */}
+      <InferredGroupNote t={t} player={player} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile

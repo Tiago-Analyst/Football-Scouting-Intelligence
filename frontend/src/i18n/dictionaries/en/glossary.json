@@ -110,7 +110,9 @@
     "Left Midfield": "Left Midfield",
     "Right Midfield": "Right Midfield",
     "Centre-Forward": "Centre-Forward",
-    "Second Striker": "Second Striker"
+    "Second Striker": "Second Striker",
+    "Defender": "Defender",
+    "Forward": "Forward"
   },
   "sampleExplanations": {
     "established": "A full season's worth of football behind these figures.",

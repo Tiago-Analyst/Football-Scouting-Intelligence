@@ -110,7 +110,9 @@
     "Left Midfield": "Médio esquerdo",
     "Right Midfield": "Médio direito",
     "Centre-Forward": "Avançado",
-    "Second Striker": "Segundo avançado"
+    "Second Striker": "Segundo avançado",
+    "Defender": "Defesa",
+    "Forward": "Avançado"
   },
   "sampleExplanations": {
     "established": "Uma época inteira de futebol por trás destes números.",
