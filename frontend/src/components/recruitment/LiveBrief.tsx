@@ -104,7 +104,7 @@ export function LiveBrief({
   return (
     <aside
       aria-label={copy.title}
-      className="space-y-5 rounded-lg border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-20"
+      className="surface-primary space-y-5 rounded-lg border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-20"
     >
       <BriefSummary brief={brief} copy={copy} presetLabel={presetLabel} />
 

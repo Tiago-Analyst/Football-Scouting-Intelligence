@@ -32,7 +32,7 @@ export function BriefSummary({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-sm font-semibold">{copy.title}</h2>
+        <h2 className="text-base font-semibold tracking-tight">{copy.title}</h2>
         {presetLabel ? (
           <p className="mt-0.5 text-xs text-subtle">
             {copy.presetFrom.replace("{preset}", presetLabel)}
@@ -69,7 +69,7 @@ export function BriefSummary({
                       <span className="ml-1.5 text-[11px]">({copy.unavailableTag})</span>
                     )}
                   </span>
-                  <span className="tabular text-muted">{priority.share}%</span>
+                  <span className="tabular text-base font-semibold tracking-tight">{priority.share}%</span>
                 </div>
                 <div
                   className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2"

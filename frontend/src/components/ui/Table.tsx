@@ -50,11 +50,11 @@ export function Table({
 }
 
 export function THead({ children }: { children: ReactNode }) {
-  return <thead className="bg-surface-2">{children}</thead>;
+  return <thead className="bg-surface-2 text-text">{children}</thead>;
 }
 
 export function TBody({ children }: { children: ReactNode }) {
-  return <tbody className="divide-y divide-border">{children}</tbody>;
+  return <tbody className="divide-y divide-border [&>tr:hover]:bg-surface-2/60 [&>tr]:transition-colors">{children}</tbody>;
 }
 
 export function TR({
@@ -109,7 +109,7 @@ export function TH({
         // 430px in Portuguese, so the column the list is sorted by sat off
         // screen; at `px-2` they come to 382. Vertical padding is untouched,
         // so row height and tap targets are unchanged.
-        "border-b border-border px-2 py-2.5 text-xs font-medium tracking-wide text-muted uppercase sm:px-4",
+        "border-b border-border-strong px-2 py-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted uppercase sm:px-4",
         numeric ? "text-right" : "text-left",
         className,
       )}

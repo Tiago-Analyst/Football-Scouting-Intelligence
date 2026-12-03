@@ -9,6 +9,7 @@ export function StatTile({
   unit,
   hint,
   tone = "default",
+  primary,
   className,
 }: {
   label: ReactNode;
@@ -16,15 +17,22 @@ export function StatTile({
   unit?: string;
   hint?: ReactNode;
   tone?: "default" | "accent";
+  /** The headline figure of a group of tiles: one step larger, level-1 surface. */
+  primary?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-lg border border-border bg-surface px-4 py-3.5", className)}>
+    <div className={cn(
+        "rounded-lg border border-border bg-surface px-4 py-3.5",
+        primary && "surface-primary",
+        className,
+      )}>
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted">{label}</p>
       <p className="mt-1.5 flex items-baseline gap-1">
         <span
           className={cn(
-            "tabular text-2xl font-semibold tracking-tight",
+            "tabular font-semibold tracking-[-0.02em]",
+            primary ? "text-4xl" : "text-2xl",
             tone === "accent" && "text-accent",
           )}
         >
