@@ -25,6 +25,7 @@
   "reading_above_average": "above-average output",
   "reading_little": "little statistical output",
   "reading_below_average": "below-average output",
+  "reading_mid_range": "mid-range output",
   "role_aligns": "The statistical profile aligns best with the {role} role: {standing} against others evaluated for the same role.",
   "role_aligns_with_drivers": "The statistical profile aligns best with the {role} role: {standing} against others evaluated for the same role. Highest percentiles within it: {drivers}.",
   "role_limited_claim": "Scores as {role} on the part of that definition the data covers - {standing} against others evaluated for the same role.",
