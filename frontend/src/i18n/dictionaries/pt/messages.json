@@ -25,6 +25,7 @@
   "reading_above_average": "produção acima da média",
   "reading_little": "pouca produção estatística",
   "reading_below_average": "produção abaixo da média",
+  "reading_mid_range": "produção intermédia",
   "role_aligns": "O perfil estatístico aproxima-se mais da função de {role}: {standing} face aos outros jogadores avaliados para a mesma função.",
   "role_aligns_with_drivers": "O perfil estatístico aproxima-se mais da função de {role}: {standing} face aos outros jogadores avaliados para a mesma função. Percentis mais altos dentro dela: {drivers}.",
   "role_limited_claim": "Pontua como {role} na parte dessa definição que os dados cobrem — {standing} face aos outros jogadores avaliados para a mesma função.",

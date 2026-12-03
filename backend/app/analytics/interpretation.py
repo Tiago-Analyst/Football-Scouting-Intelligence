@@ -147,13 +147,18 @@ def _reading(percentile: float) -> str:
         return "above-average output"
     if percentile <= 10.0:
         return "little statistical output"
-    return "below-average output"
+    if percentile <= WEAK:
+        return "below-average output"
+    # Above the watch-out line and under the strength line. All of this used to
+    # read "below-average", so a 69th percentile was called below average
+    # although it sits above the median.
+    return "mid-range output"
 
 
 def _reading_code(percentile: float) -> str:
     """The same claim, as a code.
 
-    Four values, decided by the same thresholds as the sentence above. Kept
+    Five values, decided by the same thresholds as the sentence above. Kept
     beside it rather than derived from it: matching the English string to work
     out which of four bands it is would be exactly the pattern-matching these
     codes exist to remove.
@@ -164,7 +169,9 @@ def _reading_code(percentile: float) -> str:
         return "reading_above_average"
     if percentile <= 10.0:
         return "reading_little"
-    return "reading_below_average"
+    if percentile <= WEAK:
+        return "reading_below_average"
+    return "reading_mid_range"
 
 
 def _oriented(percentile: float, lower_is_better: bool) -> float:

@@ -150,6 +150,31 @@ class TestWhatItRefusesToSay:
         )
         assert "aligns best with the Defensive Stopper role" in reading.profile[0]
 
+    @pytest.mark.parametrize(
+        ("percentile", "wording"),
+        [
+            (95.0, "strong statistical output"),
+            (72.0, "above-average output"),
+            # The 69th percentile of the role is above the median. It used to
+            # be called "below-average", as was everything from 11 to 69.
+            (69.0, "mid-range output"),
+            (55.0, "mid-range output"),
+            (41.0, "mid-range output"),
+            (40.0, "below-average output"),
+            (25.0, "below-average output"),
+            (10.0, "little statistical output"),
+        ],
+    )
+    def test_the_standing_never_calls_a_middling_percentile_below_average(
+        self, percentile: float, wording: str
+    ) -> None:
+        reading = read(
+            role=RoleReading(
+                label="Defensive Stopper", score=63.0, percentile=percentile, coverage=1.0
+            )
+        )
+        assert f": {wording} against others" in reading.profile[0]
+
     def test_a_role_that_could_not_be_ranked_says_so(self) -> None:
         reading = read(role=RoleReading(label="Defensive Stopper", score=81.0, percentile=None))
         assert "Too few comparable players" in reading.profile[0]
