@@ -616,7 +616,7 @@ class SimilarPlayerOut(BaseModel):
     #:
     #: `similarity` above is the index and is untouched. This is that index
     #: after being pulled toward the average for this search in proportion to
-    #: how little football stands behind it - a full season's minutes leaves it
+    #: how little football stands behind it - 900 minutes (Established) leaves it
     #: alone. It exists because a per-90 figure from 28 minutes used to be
     #: ranked level with one from 2,195, and nothing in the ordering could tell
     #: them apart.
@@ -758,7 +758,7 @@ class CompetitionOut(BaseModel):
     #: said it. This is the fact the sentence is built from, reported rather
     #: than written down in the interface, so the two cannot drift apart.
     best_minutes: int = 0
-    #: Whether a full season's figure is possible here yet - the same test
+    #: Whether an established figure (900 minutes) is possible here yet - the same test
     #: `PercentileEngine._measure_maturity` applies when it decides whether a
     #: comparison population is early-season, against the same threshold the
     #: sample bands use. One rule, so the sentence under the filter and the
@@ -965,8 +965,8 @@ class RecruitmentCandidate(BaseModel):
     components: list[ScoreComponentOut]
     coverage: float
     #: What the list was ordered by: `score` pulled toward the average for
-    #: this search in proportion to how little football stands behind it. A
-    #: full season's minutes leaves it untouched. The score itself is never
+    #: this search in proportion to how little football stands behind it.
+    #: 900 minutes (Established) leaves it untouched. The score itself is never
     #: rewritten, and nobody is excluded for having played less.
     ranking_score: float = 0.0
     #: 0-1, from minutes alone.

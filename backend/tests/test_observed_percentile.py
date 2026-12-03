@@ -4,7 +4,7 @@ THE PRODUCT DECISION
 
 A calibration audit measured what the current definition costs: a player under
 180 minutes reaches the top tenth of an all-leagues metric 17.4% of the time
-against 2.1% for a player with a full season, because the loaded competitions
+against 2.1% for a player with 900+ minutes, because the loaded competitions
 are at different points in their seasons and a per-90 from one match is as
 extreme as the data allows.
 

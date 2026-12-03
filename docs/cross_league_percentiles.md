@@ -31,7 +31,7 @@ Measured on the audited snapshot:
 | | |
 |---|---|
 | Competitions loaded | 44 |
-| Containing a player with a full season | **9** |
+| Containing a player with an established sample (>=900 min) | **9** |
 | Share of players from the other 35 | **81.7%** |
 | Median minutes, Italy's top flight | **36** |
 | Median minutes, South Korea's K League 1 | **1,057** |
@@ -81,7 +81,7 @@ at the **10th all-leagues percentile**.
 ## Why the alternatives were rejected
 
 **A mature-only population** — restricting the comparison to players who have
-reached a full season — makes "all leagues" misleading in a new way and
+reached the established-sample threshold (900 minutes) — makes "all leagues" misleading in a new way and
 dramatically narrows the reference group. On the audited snapshot it would rank
 **4,951 players against a population of 511**, and that population would grow
 through the season, moving a player's percentile without their performance

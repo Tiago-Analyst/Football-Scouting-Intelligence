@@ -302,8 +302,8 @@ export default async function PlayerSearchPage(props: PageProps<"/[lang]/players
             cell: (p: PlayerSummary) => (
               <>
                 {p.ranking_score != null ? Math.round(p.ranking_score) : "–"}
-                {/* Only what is true of THIS player: the share of a full season
-                    their minutes amount to. The method is the same for every
+                {/* Only what is true of THIS player: the share of 900 minutes
+                    theirs amount to. The method is the same for every
                     row and is said once, above the table; the full sentence
                     stays on the element as its title for anyone who wants it. */}
                 {typeof p.ranking_note_message?.values?.pct === "number" ? (

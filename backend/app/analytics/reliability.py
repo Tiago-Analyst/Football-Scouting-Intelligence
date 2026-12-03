@@ -27,8 +27,8 @@ season's worth of minutes is used as it stands::
 
 `900` is the existing Established Sample threshold, used here as the point at
 which a season is considered fully evidenced. It is not re-defining the band;
-it is borrowing the number the product already decided means "a full season's
-worth of evidence behind every figure".
+it is borrowing the number the product already decided means "an established
+sample behind every figure".
 
 WHY TOWARD THE MEAN, AND NOT TOWARD ZERO
 ----------------------------------------

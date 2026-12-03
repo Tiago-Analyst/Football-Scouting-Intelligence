@@ -148,8 +148,8 @@ class ComparisonContext:
     # changes a number; it describes the room.
     #: How many competitions contributed a player to this population.
     competitions_in_population: int = 0
-    #: How many of those contain a player who has reached a full season's
-    #: minutes, so a season-long figure from them is possible at all.
+    #: How many of those contain a player who has reached 900
+    #: minutes (Established), so a settled figure from them is possible at all.
     competitions_established: int = 0
     #: Share of the population drawn from those, 0-1.
     established_share: float = 1.0
@@ -437,7 +437,7 @@ class PercentileEngine:
         and when every competition has played enough the note stops appearing.
 
         A competition counts as established when one of its players has
-        reached the Established Sample threshold - meaning a full season's
+        reached the Established Sample threshold - meaning 900 minutes'
         evidence is possible there at all, not that everyone has it.
         """
         key = (position_group, season_id, competition_ids)

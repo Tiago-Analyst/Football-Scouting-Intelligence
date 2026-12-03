@@ -181,11 +181,11 @@ shows.
 
 Measured against production on **30 October 2026**, per position group: of 42
 to 43 competitions, between **nine and seventeen** contain a player who has
-reached a full season's minutes, and **55% to 83% of the population** comes
+reached the established-sample threshold (>=900 minutes), and **55% to 83% of the population** comes
 from the rest. The median player in an all-leagues population has between 299
 and 540 minutes — three to six matches.
 
-| Position group | Competitions | With a full season | Share from the rest | Median minutes |
+| Position group | Competitions | With established sample (>=900 min) | Share from the rest | Median minutes |
 | --- | --- | --- | --- | --- |
 | Goalkeepers | 43 | 17 | 55% | 540 |
 | Centre-backs | 43 | 15 | 64% | 457 |
