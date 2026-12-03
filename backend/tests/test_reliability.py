@@ -110,7 +110,7 @@ class TestTheCasesTheAuditFound:
         assert long.ranked > short.ranked
 
     def test_established_players_keep_their_raw_order(self) -> None:
-        # Past a full season the weight is identical, so ordering among
+        # Past 900 minutes the weight is identical, so ordering among
         # established players is exactly the ordering of their raw scores.
         # Minutes must stop mattering once there is enough of them.
         a, b = rank_by_evidence([70.0, 75.0], [1000, 2200])

@@ -14,6 +14,8 @@ import { apiMessage } from "@/components/player/ApiMessage";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { metricName } from "@/i18n/apiMessage";
 import { formatters, type Formatters } from "@/i18n/format";
+import { getCompetitions } from "@/lib/players";
+import { seasonSpread } from "@/lib/seasonSpread";
 import { getDataQuality, getMeta } from "@/lib/system";
 import type { CheckStatus, ProviderQuality, QualityCheck, SourceFreshness } from "@/types/api";
 
@@ -31,7 +33,11 @@ const TONE: Record<CheckStatus, BadgeTone> = {
 export default async function DataQualityPage() {
   const t = await getDictionary();
   const f = await formatters();
-  const [report, meta] = await Promise.all([getDataQuality(), getMeta()]);
+  const [report, meta, competitions] = await Promise.all([
+    getDataQuality(),
+    getMeta(),
+    getCompetitions(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -47,7 +53,7 @@ export default async function DataQualityPage() {
           description={t.quality.unavailableDescription}
         />
       ) : (
-        <Report t={t} f={f} report={report} meta={meta} />
+        <Report t={t} f={f} report={report} meta={meta} spread={seasonSpread(competitions)} />
       )}
     </div>
   );
@@ -58,11 +64,13 @@ async function Report({
   f,
   report,
   meta,
+  spread,
 }: {
   t: Dictionary;
   f: Formatters;
   report: NonNullable<Awaited<ReturnType<typeof getDataQuality>>>;
   meta: Awaited<ReturnType<typeof getMeta>>;
+  spread: ReturnType<typeof seasonSpread>;
 }) {
   const q = t.quality;
   // `checks` is the published set - candidates are excluded by the service -
@@ -301,6 +309,19 @@ async function Report({
           <div>
             <p className="font-medium">{q.limits.maturityTitle}</p>
             <p className="mt-1 text-muted">{q.limits.maturityBody}</p>
+            {/* The composition NOW is read from the competitions list, like
+                Methodology. The measurement below it was taken once, on a dated
+                snapshot, and says so: it is evidence for the design, not a
+                description of today's population. */}
+            {spread ? (
+              <p className="mt-2 text-muted">
+                {q.limits.maturityNowBefore
+                  .replace("{established}", f.count(spread.established))
+                  .replace("{total}", f.count(spread.total))}
+                <strong>{f.percent(spread.share)}</strong>
+                {q.limits.maturityNowAfter.replace("{early}", f.count(spread.early))}
+              </p>
+            ) : null}
             <p className="mt-2 text-muted">{q.limits.maturityMeasured}</p>
           </div>
           <div>

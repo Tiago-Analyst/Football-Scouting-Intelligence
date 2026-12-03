@@ -32,7 +32,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-const PAGE = read("src/app/[lang]/methodology/page.tsx");
+// The derivation lives in a shared module, so Data Quality reads the same one.
+const PAGE = read("src/app/[lang]/methodology/page.tsx") + read("src/lib/seasonSpread.ts");
 const copy = (locale) =>
   JSON.parse(read(`src/i18n/dictionaries/${locale}/methodology.json`)).allLeagues;
 

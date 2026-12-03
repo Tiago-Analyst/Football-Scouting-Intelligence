@@ -20,7 +20,7 @@
   },
   "per90": {
     "title": "Per-90 metrics",
-    "body": "Raw counts are divided by actual minutes played and scaled to 90 minutes, so a substitute and an ever-present are comparable. Percentage metrics such as pass completion and duel success are ratios of attempts, not per-90 rates."
+    "body": "Raw counts are divided by minutes and scaled to 90, so a substitute and an ever-present are comparable. There is no single denominator for every per-90 metric. Goals, assists and goals conceded divide by minutes played. Statistics from the provider's detailed feed, such as shots, passes, tackles and interceptions, divide by the minutes that feed recorded, which can be fewer than the minutes played. Each choice is the one that reproduces the provider's own per-90 figures where it publishes them; a metric it does not publish follows the feed its total comes from. Percentage metrics such as pass completion and duel success are ratios of attempts, not per-90 rates."
   },
   "percentiles": {
     "title": "Percentiles and comparison context",

@@ -622,7 +622,7 @@ export interface Competition {
   /** The highest minutes any player in this competition has reached. */
   best_minutes?: number;
   /**
-   * Whether a full season's figure is possible in this competition yet.
+   * Whether an established figure (900 minutes) is possible in this competition yet.
    *
    * The server decides this, against the same threshold the sample bands use,
    * so the sentence under a minutes filter cannot disagree with the filter.
@@ -766,7 +766,7 @@ export interface Opportunity {
    * What the list IS ordered by: the raw fit pulled toward the average for
    * this screen in proportion to how little football stands behind it.
    *
-   * Discovery was ranking a 98 from 24 minutes above a 93 from a full season.
+   * Discovery was ranking a 98 from 24 minutes above a 93 from an established sample.
    * Both percentiles are honest; they are not equally strong evidence. The
    * same adjustment the replacement finder and the recruitment builder use.
    * Nobody is excluded and no minutes floor exists.

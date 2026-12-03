@@ -10,7 +10,7 @@ import { getDictionary } from "@/i18n/dictionaries";
  * player-season the dataset currently serves. That definition is deliberate
  * and was kept after a calibration audit measured what it costs: a player
  * under 180 minutes reaches the top decile of an all-leagues metric 17.4% of
- * the time, against 2.1% for a player with a full season. The competitions
+ * the time, against 2.1% for a player with 900+ minutes. The competitions
  * loaded at any moment are at different points in their seasons - on the
  * audited snapshot, Serie A's median player had 36 minutes and the K League's
  * had 1,057 - and a per-90 from one match is as extreme as the data allows.

@@ -556,7 +556,7 @@ def replacement_search(request: ReplacementRequest) -> ReplacementResponse:
     # Two groups, never interleaved: candidates with a complete score, then
     # candidates whose score could not be completed. Inside each group the
     # order is evidence-adjusted, so a 28-minute profile no longer leads a
-    # list of replacements for a player with a full season behind him.
+    # list of replacements for a player with an established sample behind him.
     complete = [c for c in candidates if c.overall is not None]
     limited = [c for c in candidates if c.overall is None]
     _order_by_evidence(
@@ -747,7 +747,7 @@ def market_opportunities(
     # Ordered by evidence, not by the raw fit.
     #
     # This is a discovery surface and it was putting a Raw Fit of 98 from 24
-    # minutes above a 93 from a full season. Both percentiles are honest; they
+    # minutes above a 93 from an established sample. Both percentiles are honest; they
     # are not equally strong evidence that a player is worth pursuing, and an
     # ordering that cannot tell them apart sends a scout to the wrong name
     # first.

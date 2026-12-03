@@ -20,7 +20,7 @@
   },
   "per90": {
     "title": "Métricas por 90 minutos",
-    "body": "As contagens em bruto são divididas pelos minutos efetivamente jogados e escaladas a 90 minutos, de modo a que um suplente e um titular habitual sejam comparáveis. As métricas percentuais, como o sucesso de passe e o sucesso em duelos, são rácios de tentativas e não taxas por 90 minutos."
+    "body": "As contagens em bruto são divididas por minutos e escaladas a 90, de modo a que um suplente e um titular habitual sejam comparáveis. Não existe um único denominador para todas as métricas por 90 minutos. Golos, assistências e golos sofridos dividem pelos minutos jogados. As estatísticas do feed detalhado do fornecedor, como remates, passes, desarmes e interceções, dividem pelos minutos que esse feed registou, que podem ser menos do que os minutos jogados. Cada escolha é a que reproduz os valores por 90 minutos do próprio fornecedor quando ele os publica; uma métrica que ele não publica segue o feed de onde vem o seu total. As métricas percentuais, como o sucesso de passe e o sucesso em duelos, são rácios de tentativas e não taxas por 90 minutos."
   },
   "percentiles": {
     "title": "Percentis e contexto de comparação",
@@ -59,7 +59,7 @@
   "roles": {
     "title": "Funções de jogador",
     "what": "Uma função é uma combinação ponderada de métricas em percentil que descreve um estilo de jogador: um organizador recuado pondera o passe progressivo e a retenção, um médio recuperador pondera desarmes, interceções e duelos.",
-    "best": "Cada jogador é pontuado face a cada função compatível com o seu grupo posicional. A função com pontuação mais alta é apresentado como a sua melhor adequação estatística, com as alternativas mostradas por baixo."
+    "best": "Cada jogador é pontuado face a cada função compatível com o seu grupo posicional. A função com pontuação mais alta é apresentada como a sua melhor adequação estatística, com as alternativas mostradas por baixo."
   },
   "similarity": {
     "title": "Semelhança estatística",
@@ -73,9 +73,9 @@
     "developingBold": "450 a 899 minutos",
     "developingRest": " — amostra em formação. Futebol suficiente para dela se ler uma direção, ainda que as taxas continuem a mover-se.",
     "lowBold": "180 a 449 minutos",
-    "lowRest": " — amostra baixa. Um golo ou um desarme move uma taxa de forma notória.",
+    "lowRest": " — amostra reduzida. Um golo ou um desarme move uma taxa de forma notória.",
     "veryLowBold": "Menos de 180 minutos",
-    "veryLowRest": " — amostra muito baixa. Um valor por 90 minutos a partir de tão pouco futebol é próximo de um único lance multiplicado. Leia-o como o que aconteceu, e não como uma taxa que o jogador sustenta.",
+    "veryLowRest": " — amostra muito reduzida. Um valor por 90 minutos a partir de tão pouco futebol é próximo de um único lance multiplicado. Leia-o como o que aconteceu, e não como uma taxa que o jogador sustenta.",
     "arithmetic": "A única exigência é aritmética e não editorial: um valor por 90 minutos precisa de minutos por que dividir. Um jogador sem minutos por trás de uma métrica não tem taxa para ela, e essa métrica lê-se N/D. Nada é inventado para preencher a lacuna."
   },
   "limits": {

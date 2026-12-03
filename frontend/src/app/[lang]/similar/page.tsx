@@ -276,7 +276,7 @@ export default async function SimilarPlayersPage(props: PageProps<"/[lang]/simil
                       {/* WHAT THE LIST IS ORDERED BY, BESIDE WHAT IT SHOWS.
                           `similarity.py` sorts on `ranking.ranked`, not on
                           `similarity`, so a 97 built on 500 minutes lands
-                          below an 80 built on a full season. Correct, and
+                          below an 80 built on an established sample. Correct, and
                           unreadable while only one of the two numbers was on
                           screen: the audit read the last row of a descending
                           column as a broken sort. The index is untouched -

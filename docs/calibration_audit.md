@@ -44,7 +44,7 @@ product serves. See [Role Evidence Floor](#role-evidence-floor).
 **The cross-league finding is the serious one.** The all-leagues percentile is
 arithmetically correct and, on the current data, interpretively misleading:
 a player with under 180 minutes reaches the top decile of an all-leagues
-metric **17.4%** of the time, against **2.1%** for a player with a full season.
+metric **17.4%** of the time, against **2.1%** for a player with an established sample (900+ minutes).
 Established players are being ranked near the bottom of the world on metrics
 they are ordinary at. See [Cross-League Season Maturity](#cross-league-season-maturity).
 
@@ -73,7 +73,7 @@ This governs everything below.
 | 450–899 | 7.0% |
 | 900 or more | **9.4%** |
 
-Nine per cent of the dataset has a full season behind it. That is the pool any
+Nine per cent of the dataset has an established sample (900+ minutes) behind it. That is the pool any
 value of `k` is operating on.
 
 ### Share of the population reaching full evidence
@@ -413,7 +413,7 @@ This is the part of the audit with a genuine problem in it.
 ### The dataset is two datasets
 
 44 competitions, 5,462 player-seasons. **Nine competitions contain a player who
-has reached a full season's minutes. The other 35 hold 81.7% of the players.**
+has reached the established-sample threshold (900 minutes). The other 35 hold 81.7% of the players.**
 
 The ten most advanced:
 
@@ -645,7 +645,7 @@ comparison population. Everyone is still *shown* a percentile; they are just
 ranked against a mature population.
 
 **Explainability.** Good, and statable in one sentence: "ranked against players
-who have played a full season".
+who have reached 900 minutes".
 
 **Pros.** Removes the mechanism directly. The truncation problem goes with it,
 because an established player's detailed feed covers them. It leaves the
