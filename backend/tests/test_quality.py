@@ -24,7 +24,7 @@ from pipelines.quality.report import (
     freshness_checks,
     integrity_checks,
 )
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.analytics.intelligence import get_definitions
@@ -589,17 +589,20 @@ class TestVerificationBeforePublishing:
 
     @pytest.fixture
     def real_data_only(self, db_session: Session) -> Session:
-        """The session minus any demo rows a developer has loaded locally.
+        """The session, with demo rows dropped when real data sits beside them.
 
         Demo data beside real data is a deliberate failure of the quality suite,
         so a database holding both is never "healthy". These tests are about
         the verification mechanism, not about what happens to be loaded, so the
         demo rows are removed inside the session's transaction, which `db_session`
-        rolls back; nothing is deleted from the database itself.
+        rolls back; nothing is deleted from the database itself. A database with
+        demo rows alone (as in CI) is left as it is.
         """
-        db_session.execute(
-            delete(FactPlayerSeasonStats).where(FactPlayerSeasonStats.source == DEMO_SOURCE)
-        )
+        sources = set(db_session.scalars(select(FactPlayerSeasonStats.source).distinct()))
+        if sources - {DEMO_SOURCE}:
+            db_session.execute(
+                delete(FactPlayerSeasonStats).where(FactPlayerSeasonStats.source == DEMO_SOURCE)
+            )
         return db_session
 
     def test_a_healthy_database_produces_no_failures(self, real_data_only: Session) -> None:
