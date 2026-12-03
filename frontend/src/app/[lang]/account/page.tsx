@@ -36,7 +36,9 @@ export default async function AccountPage() {
         <Card>
           <CardHeader title={a.detailsTitle} />
           <CardBody>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+            {/* Label above value on a phone: beside the label the value column was
+                ~155px and a long address broke mid-word ("…gmail." / "com"). */}
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-3 [&>dd]:mb-2 sm:[&>dd]:mb-0">
               <dt className="text-muted">{a.email}</dt>
               {/* Wraps: truncated, a phone showed only part of the address. */}
               <dd className="min-w-0 break-all">{user.email}</dd>
