@@ -51,7 +51,7 @@ const SCORES = [
   { key: "defensive_activity", label: "Defensive Activity", preset: 25 },
   { key: "duel_dominance", label: "Duel Dominance", preset: 15 },
   { key: "chance_creation", label: "Chance Creation", preset: 10 },
-  { key: "one_v_one_threat", label: "1v1 Threat", preset: 0 },
+  { key: "one_v_one_threat", label: "Attacking 1v1 Threat", preset: 0 },
   { key: "goal_threat", label: "Goal Threat", preset: 0 },
   { key: "finishing", label: "Finishing", preset: 0 },
 ];

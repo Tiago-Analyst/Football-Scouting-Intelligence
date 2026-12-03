@@ -86,7 +86,7 @@ export function apiMessage(
  * define, and keeping them separate is what makes the two answers
  * distinguishable rather than a collision nobody can see.
  */
-function metricName(t: Dictionary, key: string): string {
+export function metricName(t: Dictionary, key: string): string {
   const derived = (t.glossary.metrics as Record<string, string>)[key];
   if (derived) return derived;
   return (t.glossary.canonicalMetrics as Record<string, string>)[key] ?? key;

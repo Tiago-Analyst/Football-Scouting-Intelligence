@@ -115,7 +115,7 @@
     "Forward": "Avançado"
   },
   "sampleExplanations": {
-    "established": "Uma época inteira de futebol por trás destes números.",
+    "established": "Amostra consolidada: pelo menos 900 minutos por trás destes números.",
     "developing": "Futebol suficiente para ler uma tendência, ainda que os valores por 90 minutos continuem a oscilar.",
     "low": "Os valores por 90 minutos são voláteis com esta amostra: um golo ou um desarme movem o rácio de forma visível.",
     "very_low": "Um valor por 90 minutos com tão pouco futebol aproxima-se de um único lance multiplicado. Leia-o como o que aconteceu, não como um ritmo que o jogador sustenta."
@@ -190,7 +190,7 @@
       "description": "Ganhar disputas diretas. As taxas de sucesso pesam mais do que o volume, porque disputar muitos duelos e perdê-los não é domínio."
     },
     "one_v_one_threat": {
-      "label": "Ameaça no 1x1",
+      "label": "Ameaça ofensiva no 1x1",
       "description": "Ultrapassar diretamente um adversário. As faltas sofridas contam porque um defesa que tem de fazer falta também foi ultrapassado."
     },
     "goal_threat": {

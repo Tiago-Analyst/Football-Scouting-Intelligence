@@ -57,7 +57,7 @@ export const COVERAGE_TONE: Record<CoverageBand, "neutral" | "warning"> = {
 
 /** Fallback wording when a row carries the band but not the server's copy. */
 export const SAMPLE_SHORT_EXPLANATION: Record<SampleBand, string> = {
-  established: "A full season's worth of football behind these figures.",
+  established: "Established sample: at least 900 minutes behind these figures.",
   developing:
     "Enough football to read a direction from, though per-90 figures still move.",
   low: "Per-90 figures are volatile at this sample size: one goal or tackle moves a rate noticeably.",

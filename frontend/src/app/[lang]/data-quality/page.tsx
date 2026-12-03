@@ -12,6 +12,7 @@ import { Table, TBody, TD, TH, THead, TR, TableWrap } from "@/components/ui/Tabl
 import { MetricCensusLine } from "@/components/quality/MetricCensus";
 import { apiMessage } from "@/components/player/ApiMessage";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { metricName } from "@/i18n/apiMessage";
 import { formatters, type Formatters } from "@/i18n/format";
 import { getDataQuality, getMeta } from "@/lib/system";
 import type { CheckStatus, ProviderQuality, QualityCheck, SourceFreshness } from "@/types/api";
@@ -247,8 +248,7 @@ async function Report({
                 {report.unavailable_detail.map((metric) => (
                   <li key={metric.metric}>
                     <span className="text-sm">
-                      {t.glossary.metrics[metric.metric as keyof typeof t.glossary.metrics] ??
-                        metric.label}
+                      {metricName(t, metric.metric) === metric.metric ? metric.label : metricName(t, metric.metric)}
                     </span>
                     {/* The evidence, not the name. "Unavailable" alone reads
                         as "not looked at yet"; these were profiled, with
@@ -279,8 +279,7 @@ async function Report({
                   {report.derived_metrics.map((metric) => (
                     <li key={metric.metric} className="text-xs">
                       <span className="text-muted">
-                        {t.glossary.metrics[metric.metric as keyof typeof t.glossary.metrics] ??
-                          metric.label}
+                        {metricName(t, metric.metric) === metric.metric ? metric.label : metricName(t, metric.metric)}
                       </span>{" "}
                       <span className="text-subtle">= {metric.formula}</span>
                     </li>

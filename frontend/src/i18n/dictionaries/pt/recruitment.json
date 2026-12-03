@@ -46,7 +46,7 @@
     "partialTitle": "Parte deste perfil não pode ser pontuada",
     "crossLeagueTitle": "Comparação entre ligas",
     "crossLeagueBody": "Os percentis entre ligas não têm atualmente em conta as diferenças de força entre competições.",
-    "rankedNote": "ordenado {score} · {pct}% de uma época",
+    "rankedNote": "ordenado {score} · {pct}% de 900 min",
     "why": "Porquê {firstName}?",
     "rankingTitle": "O que esta ordenação é",
     "rankingBody": "Uma ordenação de adequação estatística face aos pesos que definiu. Não é uma medida de qualidade do jogador, e nada sabe sobre sistema tático, histórico de lesões ou temperamento."

@@ -46,7 +46,7 @@
     "partialTitle": "Part of this profile cannot be scored",
     "crossLeagueTitle": "Cross-league comparison",
     "crossLeagueBody": "Cross-league percentiles do not currently account for differences in competition strength.",
-    "rankedNote": "ranked {score} · {pct}% of a season",
+    "rankedNote": "ranked {score} · {pct}% of 900 min",
     "why": "Why {firstName}?",
     "rankingTitle": "What this ranking is",
     "rankingBody": "A ranking of statistical fit against the weights you set. It is not a measure of player quality, and it knows nothing about tactical system, injury record or temperament."

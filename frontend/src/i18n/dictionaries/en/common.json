@@ -77,7 +77,7 @@
     "link": "Which competitions are covered"
   },
   "seasonMaturity": {
-    "mixed": "{early} of {total} loaded competitions are early in their season: nobody in them has reached a full season's minutes yet. A minutes or sample filter removes those leagues entirely, rather than the weaker players in them.",
+    "mixed": "{early} of {total} loaded competitions are early in their season: nobody in them has reached 900 minutes (the established-sample threshold) yet. A minutes or sample filter removes those leagues entirely, rather than the weaker players in them.",
     "selected": "{competition} is early in its season: its most-played player has {minutes} minutes, so a higher minutes filter returns nobody here.",
     "selectedEmpty": "{competition} has no minutes loaded yet, so a minutes filter returns nobody here."
   },

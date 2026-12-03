@@ -146,9 +146,10 @@ class RankingAdjustment:
         played = "no recorded minutes" if not minutes else f"{minutes:,} minutes"
         return (
             f"Ranked at {self.ranked:.0f} rather than {self.raw:.0f}: with {played}, "
-            f"this {noun} carries {self.weight * 100:.0f}% of a full season's evidence, "
+            f"this {noun} carries {self.weight * 100:.0f}% of the evidence of an "
+            f"established 900-minute sample, "
             f"so it is read closer to the average {centre} "
-            f"({self.mean:.0f}) than a full season would be. "
+            f"({self.mean:.0f}) than an established sample would be. "
             f"The {noun} itself is unchanged."
         )
 

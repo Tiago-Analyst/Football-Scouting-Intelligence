@@ -142,7 +142,7 @@ export const PREVIEW_INTELLIGENCE = [
   { label: "Defensive Activity", score: 83 },
   { label: "Chance Creation", score: 77 },
   { label: "Duel Dominance", score: 64 },
-  { label: "1v1 Threat", score: 58 },
+  { label: "Attacking 1v1 Threat", score: 58 },
 ];
 
 /** Per-90 metric rows used to demonstrate the performance table. */

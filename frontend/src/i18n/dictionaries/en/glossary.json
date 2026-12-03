@@ -115,7 +115,7 @@
     "Forward": "Forward"
   },
   "sampleExplanations": {
-    "established": "A full season's worth of football behind these figures.",
+    "established": "Established sample: at least 900 minutes behind these figures.",
     "developing": "Enough football to read a direction from, though per-90 figures still move.",
     "low": "Per-90 figures are volatile at this sample size: one goal or tackle moves a rate noticeably.",
     "very_low": "A per-90 from this little football is close to a single passage of play multiplied up. Read it as what happened, not as a rate the player sustains."
@@ -190,7 +190,7 @@
       "description": "Winning direct contests. Success rates are weighted above volume, because contesting many duels badly is not dominance."
     },
     "one_v_one_threat": {
-      "label": "1v1 Threat",
+      "label": "Attacking 1v1 Threat",
       "description": "Beating an opponent directly. Fouls drawn are included because a defender who has to foul has also been beaten."
     },
     "goal_threat": {

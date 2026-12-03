@@ -177,8 +177,8 @@ class ComparisonContext:
         if established == total:
             return None
         return (
-            f"{total} competitions, of which {established} have played enough of their "
-            f"season for a full-season figure to be possible. "
+            f"{total} competitions, of which {established} already contain a player with an "
+            f"established sample (900 minutes). "
             f"{self.established_share * 100:.0f}% of this population comes from those, and "
             f"the median player here has {self.median_minutes:,} minutes. "
             f"A rank against the rest is a rank against a season that has barely started."

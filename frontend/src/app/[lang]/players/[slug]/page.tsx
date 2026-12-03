@@ -308,19 +308,6 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
         </div>
       ) : null}
 
-      {stats?.sample && stats.sample.band !== "established" ? (
-        <Callout
-          // A note, not an alarm. Nothing is withheld for a short sample, so a
-          // red caution tone would warn about a consequence that does not
-          // follow - and four matches into a season it would be on every
-          // player in half the competitions.
-          tone="note"
-          title={t.glossary.sampleBands[stats.sample.band]}
-        >
-          {t.glossary.sampleExplanations[stats.sample.band]}
-        </Callout>
-      ) : null}
-
       {/* Everything above answers "is this player worth a closer look?".
           Everything below is the evidence it was drawn from. The same sections,
           in the same order; what changes is that the page now says where the
@@ -1039,8 +1026,7 @@ async function WhyBestRole({ role }: { role: Score }) {
             {components.map((component) => (
               <TR key={component.metric}>
                 <TD>
-                  {t.glossary.metrics[component.metric as keyof typeof t.glossary.metrics] ??
-                    component.label}
+                  {componentName(t, component.metric, component.label)}
                 </TD>
                 <TD numeric>
                   {component.percentile !== null ? component.percentile.toFixed(1) : "–"}

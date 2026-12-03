@@ -4,14 +4,14 @@
   },
   "inferredGroup": {
     "badge": "{group} · inferred",
-    "badgeHint": "The provider only says \"{label}\". This group was estimated from the player's statistics ({confidence}% sure) and may be wrong.",
+    "badgeHint": "The provider only says \"{label}\". This group was estimated from the player's statistics (model confidence: {confidence}%) and may be wrong.",
     "noteTitle": "Position group inferred",
-    "note": "The data provider only says \"{label}\", which covers more than one position. We estimated {group} from this player's statistics, with {confidence}% confidence, and the estimate can be wrong. The percentiles compare this player with {groupPlural}, but the player is not counted among them."
+    "note": "The data provider only says \"{label}\", which covers more than one position. We estimated {group} from this player's statistics (model confidence: {confidence}%), and the estimate can be wrong. The percentiles compare this player with {groupPlural}, but the player is not counted among them."
   },
   "dataConfidence": {
     "title": "Data confidence",
     "tooltipLabel": "What is data confidence?",
-    "tooltip": "Three separate questions, and a profile can answer two of them well and the third badly. How much football these figures rest on; how much of that football the provider recorded in enough detail to count; and how many of the profile's own metrics could actually be computed. A full season of minutes, fully recorded, still leaves the last one open. None of them affects whether this player is ranked or compared — all three affect how much weight the numbers deserve.",
+    "tooltip": "Three separate questions, and a profile can answer two of them well and the third badly. How much football these figures rest on; how much of that football the provider recorded in enough detail to count; and how many of the profile's own metrics could actually be computed. 900 minutes or more, fully recorded, still leaves the last one open. None of them affects whether this player is ranked or compared — all three affect how much weight the numbers deserve.",
     "playingSample": "Playing sample",
     "minutesPlayed": "Minutes played",
     "sample": "Sample",
@@ -31,7 +31,7 @@
     "comparedWith": "Compared with",
     "population": "Population: {size}",
     "minimumMinutes": "{minutes} minutes or more",
-    "maturityNote": "{total} competitions, of which {established} have played enough of their season for a full-season figure to be possible. {share}% of this population comes from those, and the median player here has {median} minutes.",
+    "maturityNote": "{total} competitions, of which {established} already contain a player with an established sample (900 minutes). {share}% of this population comes from those, and the median player here has {median} minutes.",
     "maturityEarly": " A rank against the rest is a rank against a season that has barely started."
   },
   "similarityBreakdown": {
