@@ -1,7 +1,6 @@
 import { apiMessage } from "@/i18n/apiMessage";
 import { getDictionary } from "@/i18n/dictionaries";
 import { formatters } from "@/i18n/format";
-import { Card, CardBody } from "@/components/ui/Card";
 import type { PlayerDetail } from "@/types/api";
 
 /**
@@ -42,8 +41,8 @@ export async function PlayerContext({ player }: { player: PlayerDetail }) {
   const note = apiMessage(t, f, player.context_note);
 
   return (
-    <Card>
-      <CardBody>
+    <section className="border-y border-border py-5">
+      <div>
         <div className="grid gap-6 sm:grid-cols-2">
           <Half
             title={copy.performance}
@@ -94,8 +93,8 @@ export async function PlayerContext({ player }: { player: PlayerDetail }) {
             {note}
           </p>
         ) : null}
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }
 

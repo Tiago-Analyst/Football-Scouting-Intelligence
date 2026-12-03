@@ -225,6 +225,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
+          primary
           label={closestFit ? t.profile.tiles.closestRole : t.profile.tiles.bestRole}
           // The standing, not the raw score. Raw role scores from differently
           // weighted roles do not share a scale, so the headline number is the

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PitchMotif } from "@/components/shell/PitchMotif";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
@@ -37,7 +38,8 @@ export default async function HomePage() {
 
 function Hero({ t }: { t: Dictionary }) {
   return (
-    <section className="pt-6 sm:pt-12">
+    <section className="relative isolate pt-6 sm:pt-12">
+      <PitchMotif className="pitch-motif absolute top-2 right-0 -z-10 h-[22rem] w-[32rem] opacity-80" />
       {/* No "mock data" badge. It was hardcoded here and went on asserting that
           the data was invented long after it stopped being - the backend
           reports `production`, and the first thing a visitor read said
@@ -47,7 +49,7 @@ function Hero({ t }: { t: Dictionary }) {
           Where a deployment really is serving demo data, the backend says so in
           `/api/v1/meta` and the layout shows a banner sitewide. One source of
           truth, and it is the one that knows. */}
-      <h1 className="mt-5 max-w-3xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
+      <h1 className="mt-5 max-w-3xl text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl">
         {t.home.hero.title}
       </h1>
 
@@ -88,7 +90,7 @@ function Tasks({ t, locale }: { t: Dictionary; locale: Locale }) {
       </h2>
 
       <ul className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-        {TASKS.map((task) => {
+        {TASKS.map((task, index) => {
           const copy = t.home.tasks[task.key];
           return (
             <li key={task.key} className="bg-surface">
@@ -96,7 +98,13 @@ function Tasks({ t, locale }: { t: Dictionary; locale: Locale }) {
                 href={localePath(locale, task.href)}
                 className="group flex h-full flex-col gap-2 p-6 transition-colors hover:bg-surface-2"
               >
-                <h3 className="text-sm font-semibold tracking-tight">{copy.title}</h3>
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-[11px] tracking-widest text-subtle group-hover:text-accent"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-[0.9375rem] font-semibold tracking-tight">{copy.title}</h3>
                 <span className="flex-1 text-sm leading-relaxed text-muted">
                   {copy.description}
                 </span>

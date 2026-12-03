@@ -74,7 +74,7 @@ export async function PercentileBar({
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <div
-        className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-surface-3"
+        className="relative h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-surface-3"
         role="meter"
         aria-valuenow={Math.round(clamped)}
         aria-valuemin={0}
@@ -93,6 +93,8 @@ export async function PercentileBar({
             background: neutral ? "var(--pct-mid)" : rampColor(clamped),
           }}
         />
+        {/* The median: where "average for this group" sits on every bar. */}
+        <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px bg-text/30" />
       </div>
       {showValue ? (
         <span className="tabular w-7 shrink-0 text-right text-xs font-medium">

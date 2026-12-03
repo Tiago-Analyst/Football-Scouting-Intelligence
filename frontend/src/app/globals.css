@@ -124,6 +124,37 @@ body {
   border-radius: 3px;
 }
 
+/* Colour changes are quick and quiet; nothing here moves or scales. A
+   utility class on the element (`transition-colors`) still wins. */
+:where(a, button, input, select, textarea, summary) {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+
+/* LEVEL 1 surface: the area a reader makes the decision in. The border is one
+   step stronger and a hairline of the accent sits on the top edge, so the
+   primary block is distinguished by intensity, not by another box. */
+.surface-primary {
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 60%, transparent),
+    var(--shadow-sm);
+}
+
+/* The tactical-board motif is for wide screens; on a phone it would only
+   compete with the headline for the same few pixels. */
+.pitch-motif {
+  display: none;
+  pointer-events: none;
+  mask-image: linear-gradient(to left, #000 30%, transparent 92%);
+}
+@media (min-width: 1024px) {
+  .pitch-motif {
+    display: block;
+  }
+}
+
 /* Respect a reduced-motion preference: transitions become instant. */
 @media (prefers-reduced-motion: reduce) {
   *,

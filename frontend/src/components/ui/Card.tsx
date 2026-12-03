@@ -2,11 +2,21 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
+export function Card({
+  className,
+  children,
+  primary,
+}: {
+  className?: string;
+  children: ReactNode;
+  /** Level 1: the block the page exists for. At most one per page. */
+  primary?: boolean;
+}) {
   return (
     <section
       className={cn(
         "rounded-lg border border-border bg-surface shadow-card overflow-hidden",
+        primary && "surface-primary",
         className,
       )}
     >
