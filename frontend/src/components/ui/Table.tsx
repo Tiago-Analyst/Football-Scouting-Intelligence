@@ -15,6 +15,10 @@ import { cn } from "@/lib/cn";
  * shadow appears only on a side that has something behind it and vanishes
  * when the table fits, so it costs nothing on a desktop and adds no permanent
  * furniture. See the rule in `globals.css`.
+ *
+ * `relative` makes this the containing block of the `sr-only` labels inside it
+ * (an absolutely positioned label otherwise escapes the scroller and widens the
+ * whole document: 676px on a 390px screen on the shortlist pages).
  */
 export function TableWrap({
   className,
@@ -26,7 +30,7 @@ export function TableWrap({
   return (
     <div
       className={cn(
-        "scroll-shadow overflow-x-auto rounded-lg border border-border bg-surface",
+        "scroll-shadow relative overflow-x-auto rounded-lg border border-border bg-surface",
         className,
       )}
     >
