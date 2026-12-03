@@ -18,13 +18,19 @@ from pipelines.quality.coverage import (
     dependency_map,
     impact_of_absence,
 )
-from pipelines.quality.report import coverage_checks, freshness_checks, integrity_checks
+from pipelines.quality.report import (
+    DEMO_SOURCE,
+    coverage_checks,
+    freshness_checks,
+    integrity_checks,
+)
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.analytics.intelligence import get_definitions
 from app.analytics.metrics import DerivedMetric
 from app.analytics.roles import SECONDARY_COVERAGE_FLOOR, get_roles
-from app.models import FactDataQuality
+from app.models import FactDataQuality, FactPlayerSeasonStats
 from app.schemas.canonical import CanonicalMetric
 from app.services import quality_service as svc
 
@@ -581,17 +587,35 @@ class TestVerificationBeforePublishing:
     row counts were unchanged afterwards.
     """
 
-    def test_a_healthy_database_produces_no_failures(self, db_session: Session) -> None:
+    @pytest.fixture
+    def real_data_only(self, db_session: Session) -> Session:
+        """The session minus any demo rows a developer has loaded locally.
+
+        Demo data beside real data is a deliberate failure of the quality suite,
+        so a database holding both is never "healthy". These tests are about
+        the verification mechanism, not about what happens to be loaded, so the
+        demo rows are removed inside the session's transaction, which `db_session`
+        rolls back; nothing is deleted from the database itself.
+        """
+        db_session.execute(
+            delete(FactPlayerSeasonStats).where(FactPlayerSeasonStats.source == DEMO_SOURCE)
+        )
+        return db_session
+
+    def test_a_healthy_database_produces_no_failures(self, real_data_only: Session) -> None:
         from pipelines.quality.report import run
 
+        db_session = real_data_only
         assert [c for c in run(db_session) if c.failed] == []
 
     def test_an_impossible_threshold_is_detected_as_a_failure(
-        self, db_session: Session, monkeypatch: pytest.MonkeyPatch
+        self, real_data_only: Session, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """If this stopped failing, `--verify` would wave everything through
         and the section 23 guarantee would be vacuous."""
         import pipelines.quality.report as report
+
+        db_session = real_data_only
 
         monkeypatch.setattr(report, "MIN_MINUTES_COVERAGE", 1.01)
         failures = [c for c in report.run(db_session) if c.failed]
