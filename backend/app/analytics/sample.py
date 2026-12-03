@@ -109,8 +109,8 @@ def can_rate(denominator_minutes: int | None, *, at_least: int | None = None) ->
 #: the explanation cannot drift from the rule it describes.
 SAMPLE_BAND_COPY: dict[SampleBand, str] = {
     SampleBand.ESTABLISHED: (
-        f"At least {ESTABLISHED_SAMPLE_MINUTES} minutes played - a full season's worth "
-        "of evidence behind every figure."
+        f"At least {ESTABLISHED_SAMPLE_MINUTES} minutes played - an established "
+        "sample behind every figure."
     ),
     SampleBand.DEVELOPING: (
         f"Between {DEVELOPING_SAMPLE_MINUTES} and {ESTABLISHED_SAMPLE_MINUTES - 1} "

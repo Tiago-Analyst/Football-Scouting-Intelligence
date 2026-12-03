@@ -77,7 +77,7 @@ class TestTheNote:
         ).maturity_note
         assert note is not None
         assert "44 competitions" in note
-        assert "9 have played enough" in note
+        assert "9 already contain a player with an established sample (900 minutes)" in note
         assert "28%" in note
         assert "270 minutes" in note
 

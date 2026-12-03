@@ -36,7 +36,7 @@
     "rawRoleFit": "Adequação bruta",
     "outOfHundred": "/ 100",
     "rolePercentile": "percentil {percentile} de adequação",
-    "rankedNote": "ordenado {score} · {pct}% de uma época",
+    "rankedNote": "ordenado {score} · {pct}% de 900 min",
     "why": "Porque este jogador apareceu",
     "minutes": "{minutes} min",
     "emptyDescription": "Experimente baixar a adequação mínima, subir o limite de idade ou alargar o teto de valor de mercado.",

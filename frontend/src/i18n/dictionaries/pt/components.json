@@ -4,14 +4,14 @@
   },
   "inferredGroup": {
     "badge": "{group} · inferido",
-    "badgeHint": "O fornecedor só diz \"{label}\". Este grupo foi estimado a partir das estatísticas do jogador (com {confidence}% de confiança) e pode estar errado.",
+    "badgeHint": "O fornecedor só diz \"{label}\". Este grupo foi estimado a partir das estatísticas do jogador (confiança do modelo: {confidence}%) e pode estar errado.",
     "noteTitle": "Grupo de posição inferido",
-    "note": "O fornecedor de dados só diz \"{label}\", o que abrange mais do que uma posição. Estimámos {group} a partir das estatísticas deste jogador, com {confidence}% de confiança, e a estimativa pode estar errada. Os percentis comparam este jogador com {groupPlural}, mas o jogador não conta entre eles."
+    "note": "O fornecedor de dados só diz \"{label}\", o que abrange mais do que uma posição. Estimámos {group} a partir das estatísticas deste jogador (confiança do modelo: {confidence}%), e a estimativa pode estar errada. Os percentis comparam este jogador com {groupPlural}, mas o jogador não conta entre eles."
   },
   "dataConfidence": {
     "title": "Confiança nos dados",
     "tooltipLabel": "O que é a confiança nos dados?",
-    "tooltip": "São três perguntas distintas, e um perfil pode responder bem a duas e mal à terceira. Quanto futebol sustenta estes números; que parte desse futebol o fornecedor registou com detalhe suficiente para contar; e quantas das métricas do próprio perfil foi possível calcular. Uma época inteira de minutos, integralmente registada, deixa ainda assim a última por responder. Nenhuma delas decide se este jogador é ordenado ou comparado — as três dizem que peso os números merecem.",
+    "tooltip": "São três perguntas distintas, e um perfil pode responder bem a duas e mal à terceira. Quanto futebol sustenta estes números; que parte desse futebol o fornecedor registou com detalhe suficiente para contar; e quantas das métricas do próprio perfil foi possível calcular. 900 minutos ou mais, integralmente registados, deixa ainda assim a última por responder. Nenhuma delas decide se este jogador é ordenado ou comparado — as três dizem que peso os números merecem.",
     "playingSample": "Amostra de jogo",
     "minutesPlayed": "Minutos jogados",
     "sample": "Amostra",
@@ -31,7 +31,7 @@
     "comparedWith": "Comparado com",
     "population": "População: {size}",
     "minimumMinutes": "{minutes} minutos ou mais",
-    "maturityNote": "{total} competições, das quais {established} já jogaram época suficiente para um valor de época completa ser possível. {share}% desta população vem dessas, e o jogador mediano aqui tem {median} minutos.",
+    "maturityNote": "{total} competições, das quais {established} já têm pelo menos um jogador com uma amostra consolidada (900 minutos). {share}% desta população vem dessas, e o jogador mediano aqui tem {median} minutos.",
     "maturityEarly": " Uma posição face às restantes é uma posição face a uma época que mal começou."
   },
   "similarityBreakdown": {

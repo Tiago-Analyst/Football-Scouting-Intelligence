@@ -45,7 +45,9 @@ export function metricNames(
  * So: ask both glossaries. The scores first, since that is the narrower set
  * and a key cannot be in both.
  */
-export function componentName(t: Dictionary, key: string, label: string): string {
+export function componentName(t: Dictionary, rawKey: string, label: string): string {
+  // A role's component can be a whole score, sent as `score:ball_security`.
+  const key = rawKey.replace(/^score:/, "");
   const scores = t.glossary.scores as Record<string, { label?: string } | undefined>;
   const metrics = t.glossary.metrics as Record<string, string>;
   return scores[key]?.label ?? metrics[key] ?? label;

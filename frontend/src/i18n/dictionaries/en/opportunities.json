@@ -36,7 +36,7 @@
     "rawRoleFit": "Raw role fit",
     "outOfHundred": "/ 100",
     "rolePercentile": "{percentile} role fit percentile",
-    "rankedNote": "ranked {score} · {pct}% of a season",
+    "rankedNote": "ranked {score} · {pct}% of 900 min",
     "why": "Why this player appeared",
     "minutes": "{minutes} min",
     "emptyDescription": "Try lowering the minimum role fit, raising the age limit, or widening the market value ceiling.",

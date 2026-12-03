@@ -184,8 +184,8 @@ test("and the similarity table explains its own ordering the same way", () => {
 test("a short-sample candidate says how much of a season it rests on", () => {
   assert.match(replacements, /entry\.evidence_weight/);
   assert.match(flat(replacements), /t\.replacements\.table\.seasonShare/);
-  assert.match(replacementsCopy.en, /\{pct\}% of a season/);
-  assert.match(replacementsCopy.pt, /\{pct\}% de uma época/);
+  assert.match(replacementsCopy.en, /\{pct\}% of 900 min/);
+  assert.match(replacementsCopy.pt, /\{pct\}% de 900 min/);
 });
 
 test("the backend's own sentence is carried, not reworded on the page", () => {

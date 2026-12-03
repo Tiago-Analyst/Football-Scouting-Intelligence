@@ -44,7 +44,7 @@
     "contract": "Contrato",
     "differentStrength": "Força de perfil diferente",
     "minutes": "{minutes} min",
-    "seasonShare": "{pct}% de uma época",
+    "seasonShare": "{pct}% de 900 min",
     "limited": "Limitado",
     "noComparable": "Sem valor global comparável: {components} não pôde ser calculado para este jogador."
   },
@@ -56,7 +56,7 @@
     "valueTitle": "O que é o valor de mercado aqui",
     "valueBody": "Uma estimativa do conjunto de dados do Transfermarkt. É contexto: não é um valor de transferência, nem um preço pedido, nem uma previsão de qualquer um deles. A comportabilidade ao lado é derivada deste valor e do orçamento definido.",
     "rankedTitle": "Porque existe esta coluna",
-    "rankedBody": "A lista é ordenada por este valor, e não pelo Global. Uma pontuação construída sobre parte de uma época é lida mais perto da média desta pesquisa, na proporção de quanto futebol a sustenta; com os minutos de uma época inteira é usada tal como está. Ninguém é excluído e nenhuma pontuação é reescrita — o Global ao lado é a pontuação em si.",
+    "rankedBody": "A lista é ordenada por este valor, e não pelo Global. Uma pontuação construída sobre menos de 900 minutos é lida mais perto da média desta pesquisa, na proporção de quanto futebol a sustenta; com 900 minutos ou mais é usada tal como está. Ninguém é excluído e nenhuma pontuação é reescrita — o Global ao lado é a pontuação em si.",
     "overallTitle": "Como a pontuação global é construída",
     "overallBody": "A comportabilidade é o valor de mercado face ao orçamento definido e nada mais — não é relação qualidade-preço, nem um juízo sobre se o clube venderia. É deixada inteiramente de fora do cálculo quando não há orçamento, em vez de ser adivinhada. Salários, comissões de agentes, elegíbilidade para inscrição e risco de adaptação não são entradas deste modelo e não estão representados em parte alguma da pontuação.",
     "ranksTitle": "O que isto ordena",

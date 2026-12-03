@@ -44,7 +44,7 @@
     "contract": "Contract",
     "differentStrength": "Different profile strength",
     "minutes": "{minutes} min",
-    "seasonShare": "{pct}% of a season",
+    "seasonShare": "{pct}% of 900 min",
     "limited": "Limited",
     "noComparable": "No comparable overall: {components} could not be computed for this player."
   },
@@ -56,7 +56,7 @@
     "valueTitle": "What market value is here",
     "valueBody": "An estimate from the Transfermarkt dataset. It is context: not a transfer fee, not an asking price and not a prediction of either. Affordability beside it is derived from this figure and your budget.",
     "rankedTitle": "Why this column exists",
-    "rankedBody": "The list is ordered by this, not by Overall. A score built on part of a season is read closer to the average for this search, in proportion to how much football stands behind it; at a full season's minutes it is used as it stands. Nobody is excluded and no score is rewritten — Overall beside it is the score itself.",
+    "rankedBody": "The list is ordered by this, not by Overall. A score built on fewer than 900 minutes is read closer to the average for this search, in proportion to how much football stands behind it; at 900 minutes or more it is used as it stands. Nobody is excluded and no score is rewritten — Overall beside it is the score itself.",
     "overallTitle": "How the overall score is built",
     "overallBody": "Affordability is the market value against the budget you set and nothing else — not value for money, and not a judgement about whether the club would sell. It is left out of the calculation entirely when no budget is given, rather than being guessed. Wages, agent fees, registration eligibility and adaptation risk are not inputs to this model and are not represented anywhere in the score.",
     "ranksTitle": "What this ranks",
