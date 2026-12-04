@@ -17,12 +17,7 @@ import { redirect } from "next/navigation";
 
 import { ApiError, apiFetchWithHeaders } from "@/lib/api";
 import { callerHeaders } from "@/lib/caller";
-import {
-  SESSION_MAX_AGE,
-  adoptSession,
-  clearSession,
-  sessionHeader,
-} from "@/lib/auth";
+import { SESSION_MAX_AGE, adoptSession, clearSession, sessionHeader } from "@/lib/auth";
 import { actionPath } from "@/i18n/redirect";
 import type { FormState } from "@/lib/forms";
 import type { AuthUser } from "@/types/api";
@@ -106,7 +101,10 @@ export async function registerAction(_previous: FormState, data: FormData): Prom
   const displayName = field(data, "display_name").trim();
 
   if (!email || !password) {
-    return { error: "Enter an email address and a password.", errorCode: "auth_missing_registration" };
+    return {
+      error: "Enter an email address and a password.",
+      errorCode: "auth_missing_registration",
+    };
   }
   // Checked here as well as in the browser: the required/minlength attributes
   // on the inputs are a convenience, not a control.
@@ -157,6 +155,46 @@ export async function signOutEverywhereAction(): Promise<void> {
   redirect(await actionPath("/"));
 }
 
+/**
+ * Erase the signed-in account and everything in it. There is no undo.
+ *
+ * The password is asked for again, as the backend requires: a session alone may
+ * change this account but may not destroy it. A wrong one comes back as the
+ * same generic refusal as at sign-in, and counts toward the same throttle.
+ */
+export async function deleteAccountAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const password = field(data, "password");
+  if (!password) {
+    return {
+      error: "Enter your password to delete the account.",
+      errorCode: "auth_missing_delete",
+    };
+  }
+
+  const cookie = await sessionHeader();
+  if (!cookie) {
+    return { error: "Your session has ended. Sign in again.", errorCode: "auth_session_ended" };
+  }
+
+  try {
+    await apiFetchWithHeaders("/api/v1/auth/me", {
+      method: "DELETE",
+      cookie,
+      body: { password },
+    });
+  } catch (error) {
+    return refusal(error);
+  }
+
+  // The row and its sessions are gone; this drops the cookies that would
+  // otherwise be presented once more and refused.
+  await clearSession();
+  redirect(await actionPath("/sign-in?deleted=1"));
+}
+
 export async function changePasswordAction(
   _previous: FormState,
   data: FormData,
@@ -166,7 +204,10 @@ export async function changePasswordAction(
   const confirm = field(data, "confirm_password");
 
   if (!current || !next) {
-    return { error: "Enter your current password and a new one.", errorCode: "auth_missing_change" };
+    return {
+      error: "Enter your current password and a new one.",
+      errorCode: "auth_missing_change",
+    };
   }
   if (next !== confirm) {
     return { error: "The two new passwords do not match.", errorCode: "auth_new_passwords_differ" };

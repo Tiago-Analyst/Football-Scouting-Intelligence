@@ -34,12 +34,15 @@ export function AuthForm({
   copy,
   children,
   footer,
+  destructive = false,
 }: {
   action: (state: FormState, data: FormData) => Promise<FormState>;
   submitLabel: string;
   copy: AuthFormCopy;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Styles the submit as the dangerous action it is, for erasing an account. */
+  destructive?: boolean;
 }) {
   const [state, formAction] = useActionState(action, EMPTY_FORM_STATE);
   const error = state.error ? refusalText(copy, state) : null;
@@ -59,7 +62,7 @@ export function AuthForm({
         </p>
       ) : null}
 
-      <SubmitButton label={submitLabel} working={copy.working} />
+      <SubmitButton label={submitLabel} working={copy.working} destructive={destructive} />
       {footer}
     </form>
   );
@@ -75,10 +78,24 @@ function refusalText(copy: AuthFormCopy, state: FormState): string {
   return out;
 }
 
-function SubmitButton({ label, working }: { label: string; working: string }) {
+function SubmitButton({
+  label,
+  working,
+  destructive,
+}: {
+  label: string;
+  working: string;
+  destructive: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="lg" className="w-full" disabled={pending}>
+    <Button
+      type="submit"
+      size="lg"
+      variant={destructive ? "danger" : undefined}
+      className="w-full"
+      disabled={pending}
+    >
       {pending ? working : label}
     </Button>
   );
