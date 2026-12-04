@@ -49,7 +49,9 @@ from app.services.auth_service import (
     login_retry_after,
     record_failed_caller,
     record_failed_login,
+    record_registration,
     register_user,
+    registration_retry_after,
     resolve_session,
     revoke_all_sessions,
     revoke_session,
@@ -208,9 +210,32 @@ OptionalUser = Annotated[UserAccount | None, Depends(get_optional_user)]
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(
-    request: RegisterRequest, response: Response, db: SessionDep, settings: SettingsDep
+    request: RegisterRequest,
+    http_request: Request,
+    response: Response,
+    db: SessionDep,
+    settings: SettingsDep,
 ) -> UserOut:
-    """Create an account and sign in."""
+    """Create an account and sign in.
+
+    Capped per visitor, checked before anything is hashed: every account made
+    costs an Argon2 hash on a one-CPU service, and the 120-a-minute limit is one
+    bucket for the whole frontend, so a flood of registrations would otherwise
+    also starve ordinary page renders. Without `CALLER_TOKEN` there is no visitor
+    to count and this does nothing, exactly as the sign-in count by caller.
+    """
+    caller_key = _trusted_caller_key(http_request, settings)
+    retry_after = registration_retry_after(db, caller_key) if caller_key else 0
+    if retry_after:
+        log.warning("registration_throttled", retry_after=retry_after)
+        raise AuthFailureError(
+            "Too many accounts created from here. Try again later.",
+            code="auth_too_many_registrations",
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            details={"retry_after": retry_after},
+            headers={"Retry-After": str(retry_after)},
+        )
+
     try:
         user = register_user(
             db,
@@ -228,6 +253,8 @@ def register(
     except AuthError as exc:  # pragma: no cover - defensive
         raise _refused(exc, 400) from exc
 
+    if caller_key:
+        record_registration(db, caller_key)
     issued = create_session(db, user)
     db.commit()
     set_session_cookie(response, issued.token, settings)
