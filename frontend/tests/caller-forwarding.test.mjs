@@ -38,12 +38,15 @@ test("x-real-ip wins, else the first x-forwarded-for entry", () => {
   assert.equal(callerAddress(lookup({})), null);
 });
 
-test("only the sign-in action forwards it, through the generic headers option", () => {
+test("only sign-in and registration forward it, through the generic headers option", () => {
   const action = read("src/app/actions/auth.ts");
-  assert.equal(action.split("callerHeaders(await headers())").length - 1, 1);
+  assert.equal(action.split("callerHeaders(await headers())").length - 1, 2);
   const signIn = action.slice(action.indexOf("export async function signInAction"));
   const signInBody = signIn.slice(0, signIn.indexOf("export async function registerAction"));
   assert.match(signInBody, /headers: callerHeaders\(await headers\(\)\)/);
+  const register = action.slice(action.indexOf("export async function registerAction"));
+  const registerBody = register.slice(0, register.indexOf("export async function signOutAction"));
+  assert.match(registerBody, /headers: callerHeaders\(await headers\(\)\)/);
   assert.match(read("src/lib/api.ts"), /\.\.\.\(options\.headers \?\? \{\}\)/);
 });
 

@@ -88,7 +88,7 @@ export async function signInAction(_previous: FormState, data: FormData): Promis
       method: "POST",
       body: { email, password },
       // Who is asking, so one visitor trying one password across many accounts
-      // is counted as one. Sign-in only: nothing else here guesses a password.
+      // is counted as one. Registration forwards it too, for its own cap.
       headers: callerHeaders(await headers()),
     });
     await adoptSession(setCookie, SESSION_MAX_AGE, data);
@@ -118,6 +118,8 @@ export async function registerAction(_previous: FormState, data: FormData): Prom
     const { setCookie, data } = await apiFetchWithHeaders<AuthUser>("/api/v1/auth/register", {
       method: "POST",
       body: { email, password, display_name: displayName || null },
+      // Who is asking, so the backend can cap the accounts one visitor creates.
+      headers: callerHeaders(await headers()),
     });
     await adoptSession(setCookie, SESSION_MAX_AGE, data);
   } catch (error) {

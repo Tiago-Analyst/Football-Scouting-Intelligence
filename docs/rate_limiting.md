@@ -171,6 +171,27 @@ botnet) is many callers, and each stays under its own allowance. The
 the platform sets it to the connecting client - and was not independently
 verified; behind a different host those headers would be forgeable.
 
+### Registration is capped per visitor
+
+**Added 4 December 2026.** Creating an account always costs an Argon2 hash, on a
+one-CPU service, and the 120-a-minute bucket is shared with every page render, so
+a flood of registrations could also have starved ordinary readers.
+`/api/v1/auth/register` therefore refuses with **429 and a `Retry-After`** once
+one caller has created **10 accounts in 15 minutes** (`REGISTRATIONS_PER_CALLER`).
+
+- **A cap, not a growing wait**: the cost being rationed is paid on every success.
+- **Only successful registrations are counted.** A taken address or a weak
+  password is refused before any hashing, so it is cheap and does not use up the
+  allowance.
+- **It needs the same `CALLER_TOKEN`** as the per-caller sign-in count: the
+  register server action forwards the visitor's address the same way. With the
+  secret unset, or no address, there is no caller to count and nothing is capped.
+  Whether `CALLER_TOKEN` is set in production was not verified when this was
+  written.
+- Kept in `login_attempt` under a separately hashed key, so it never mixes with a
+  caller's failed sign-ins. A botnet spread over many addresses is many callers
+  and is not covered.
+
 ## Known limitations, stated rather than implied
 
 - **The limit is per process, not per service.** The counter is in memory, so

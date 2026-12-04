@@ -414,12 +414,14 @@ test("the throttle's wait reaches the reader in both languages", () => {
 
   for (const locale of ["en", "pt"]) {
     const errors = JSON.parse(readFileSync(path.join(DICT, locale, "auth.json"), "utf8")).errors;
-    const sentence = errors.auth_too_many_attempts;
-    assert.ok(sentence, `${locale} has no copy for auth_too_many_attempts`);
-    assert.ok(
-      sentence.includes("{seconds}"),
-      `${locale} does not say when to come back: ${sentence}`,
-    );
+    for (const code of ["auth_too_many_attempts", "auth_too_many_registrations"]) {
+      const sentence = errors[code];
+      assert.ok(sentence, `${locale} has no copy for ${code}`);
+      assert.ok(
+        sentence.includes("{seconds}"),
+        `${locale} does not say when to come back: ${sentence}`,
+      );
+    }
   }
 });
 

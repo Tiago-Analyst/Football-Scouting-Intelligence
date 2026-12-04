@@ -94,6 +94,12 @@ LOGIN_BACKOFF_SECONDS = (5, 15, 60, 120)
 #: not meet it. The same waits apply, and the same two-minute ceiling.
 FREE_CALLER_ATTEMPTS = 20
 
+#: Accounts ONE caller may create in `FAILED_LOGIN_WINDOW` before the next is
+#: refused. Registration is the one endpoint that always costs an Argon2 hash,
+#: on a one-CPU service, so unlike sign-in it is capped rather than slowed.
+#: Ten, because an address can be a classroom or an office signing up together.
+REGISTRATIONS_PER_CALLER = 10
+
 
 class AuthError(Exception):
     """Authentication or registration could not proceed.
@@ -319,6 +325,45 @@ def caller_retry_after(session: Session, caller_key: str) -> int:
 def record_failed_caller(session: Session, caller_key: str) -> None:
     """Count one failed sign-in against a caller."""
     session.add(LoginAttempt(email_hash=caller_key, occurred_at=datetime.now(UTC)))
+    session.flush()
+
+
+def _registration_key(caller_key: str) -> str:
+    """The caller's registrations are kept apart from its failed sign-ins.
+
+    Same table, different key: hashed again so it fits the 64-character column
+    and can never equal a sign-in key.
+    """
+    return hashlib.sha256(f"register:{caller_key}".encode()).hexdigest()
+
+
+def registration_retry_after(session: Session, caller_key: str) -> int:
+    """Seconds until this CALLER may create another account, 0 if it may now.
+
+    A hard cap, not a growing wait: hashing a password is the cost being
+    rationed, and it is paid on every success. Only successes are recorded
+    (`record_registration`), because a refusal for a taken address or a weak
+    password is cheap and happens before any hashing.
+    """
+    since = datetime.now(UTC) - FAILED_LOGIN_WINDOW
+    times = session.scalars(
+        select(LoginAttempt.occurred_at)
+        .where(LoginAttempt.email_hash == _registration_key(caller_key))
+        .where(LoginAttempt.occurred_at > since)
+        .order_by(LoginAttempt.occurred_at.desc())
+    ).all()
+    if len(times) < REGISTRATIONS_PER_CALLER:
+        return 0
+    # Free again once the oldest of the counted ones leaves the window.
+    free_at = times[REGISTRATIONS_PER_CALLER - 1] + FAILED_LOGIN_WINDOW
+    return max(1, -(-int((free_at - datetime.now(UTC)).total_seconds() * 1000) // 1000))
+
+
+def record_registration(session: Session, caller_key: str) -> None:
+    """Count one account created by a caller."""
+    session.add(
+        LoginAttempt(email_hash=_registration_key(caller_key), occurred_at=datetime.now(UTC))
+    )
     session.flush()
 
 
