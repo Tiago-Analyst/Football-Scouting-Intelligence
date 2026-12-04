@@ -14,6 +14,7 @@ import enHome from "./dictionaries/en/home.json";
 import enMessages from "./dictionaries/en/messages.json";
 import enMethodology from "./dictionaries/en/methodology.json";
 import enPlayers from "./dictionaries/en/players.json";
+import enPrivacy from "./dictionaries/en/privacy.json";
 import enProfile from "./dictionaries/en/profile.json";
 import enShortlists from "./dictionaries/en/shortlists.json";
 import enSimilarity from "./dictionaries/en/similarity.json";
@@ -34,6 +35,7 @@ import ptHome from "./dictionaries/pt/home.json";
 import ptMessages from "./dictionaries/pt/messages.json";
 import ptMethodology from "./dictionaries/pt/methodology.json";
 import ptPlayers from "./dictionaries/pt/players.json";
+import ptPrivacy from "./dictionaries/pt/privacy.json";
 import ptProfile from "./dictionaries/pt/profile.json";
 import ptShortlists from "./dictionaries/pt/shortlists.json";
 import ptSimilarity from "./dictionaries/pt/similarity.json";
@@ -81,6 +83,7 @@ const DICTIONARIES = {
     messages: enMessages,
     methodology: enMethodology,
     players: enPlayers,
+    privacy: enPrivacy,
     profile: enProfile,
     opportunities: enOpportunities,
     quality: enQuality,
@@ -102,6 +105,7 @@ const DICTIONARIES = {
     messages: ptMessages,
     methodology: ptMethodology,
     players: ptPlayers,
+    privacy: ptPrivacy,
     profile: ptProfile,
     opportunities: ptOpportunities,
     quality: ptQuality,

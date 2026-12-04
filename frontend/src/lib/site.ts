@@ -57,6 +57,7 @@ export const INDEXABLE_ROUTES = [
   { path: "/methodology", changeFrequency: "monthly" as const, priority: 0.7 },
   { path: "/data-quality", changeFrequency: "daily" as const, priority: 0.5 },
   { path: "/about", changeFrequency: "monthly" as const, priority: 0.5 },
+  { path: "/privacy", changeFrequency: "yearly" as const, priority: 0.2 },
 ];
 
 /** Routes a crawler must not index, and why. */

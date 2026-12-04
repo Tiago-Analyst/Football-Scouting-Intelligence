@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Privacy notice",
+    "description": "What personal data this site keeps, why, for how long, and how to have it removed."
+  },
+  "eyebrow": "Privacy",
+  "title": "Privacy notice",
+  "description": "What this site keeps about you, why, and how to have it removed. Reading it needs no account.",
+  "updated": "Last updated 4 December 2026.",
+  "sections": [
+    {
+      "title": "Who is responsible",
+      "paragraphs": [
+        "{product} is a personal project run by Tiago Marques in Porto, Portugal, who decides what is collected and why. There is no company behind it. Contact is through the LinkedIn link on the About page."
+      ]
+    },
+    {
+      "title": "If you only read the site",
+      "paragraphs": [
+        "No account is needed to browse players, profiles or the methodology, and nothing is asked of you. The site uses no analytics, no advertising and no third-party trackers.",
+        "Like any website, the companies that host it handle your request and may log it, including the network address it came from. Those logs belong to the hosts (listed below) and are kept under their own policies, which this site does not control."
+      ]
+    },
+    {
+      "title": "If you create an account",
+      "paragraphs": [
+        "To sign in, the site keeps your email address, an optional display name, and your password as a one-way hash (Argon2id). The password itself is never stored and nobody here can read it.",
+        "Everything you save is stored with the account: shortlists, the players in them, and the status, notes, strengths and concerns you write. Nothing is shared with other accounts.",
+        "While you are signed in, the server keeps a record of each session: when it started, when it was last used and when it expires, with a hash of the session token rather than the token. A session lasts up to fourteen days, or until you sign out.",
+        "The legal basis is providing the service you asked for by registering. The records described in the next section rest on the legitimate interest in keeping the service secure."
+      ]
+    },
+    {
+      "title": "Protection against guessing and abuse",
+      "paragraphs": [
+        "To slow down someone guessing passwords, a failed sign-in is recorded as a hash of the email address typed (not the address) together with the time. The address is hashed because most failures are typos or other people's addresses, and a list of those would be worth nothing and risk much.",
+        "Where the site can see which visitor a request came from, it also keeps a keyed hash of that visitor's network address, so one visitor trying one password on many accounts, or creating many accounts, can be slowed down. The address itself is not stored.",
+        "These records are only looked at for the last fifteen minutes. They are not yet deleted automatically, and old ones are ignored rather than removed."
+      ]
+    },
+    {
+      "title": "Cookies and local storage",
+      "paragraphs": [
+        "fri-locale remembers the language you chose, for a year. fri-theme, in your browser's local storage, remembers light or dark.",
+        "Only if you sign in: fri_session identifies your session (not readable by scripts, fourteen days) and fri_user holds the name shown in the header so the page does not flash a signed-out header (readable by scripts, grants nothing, fourteen days). Signing out removes both.",
+        "None of these tracks you, and none is shared. Because they are needed for what you asked for, no consent banner is shown."
+      ]
+    },
+    {
+      "title": "Who handles the data",
+      "paragraphs": [
+        "Vercel serves the website from Frankfurt, Render runs the API from Frankfurt, and Neon hosts the PostgreSQL database. They process data on this project's behalf and only to run it. Data is not sold and is not used for anything but running the site.",
+        "Football data shown on the site (players, clubs, statistics, market values) comes from FootyStats and Transfermarkt. It concerns public professional players, not site users. If you are named and want something corrected, use the contact above."
+      ]
+    },
+    {
+      "title": "Your rights",
+      "paragraphs": [
+        "You can ask to see your data, correct it, have it deleted, restrict how it is used, receive a copy, or object to its use. You can also complain to the Portuguese data protection authority (CNPD, cnpd.pt).",
+        "Account deletion removes the account and everything in it in one step: shortlists, notes and sessions. It cannot be undone. There is no delete button in the interface yet, so ask through the contact above and it will be done on request. You can also change your password, or sign out of every device, from the account page."
+      ]
+    },
+    {
+      "title": "Changes",
+      "paragraphs": [
+        "If what is collected changes, this page changes with it and the date above is updated."
+      ]
+    }
+  ]
+}
