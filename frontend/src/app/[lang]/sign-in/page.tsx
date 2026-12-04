@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; changed?: string }>;
+  searchParams: Promise<{ next?: string; changed?: string; deleted?: string }>;
 }) {
   const t = await getDictionary();
   const copy = { ...t.auth.form, errors: t.auth.errors };
@@ -31,12 +31,12 @@ export default async function SignInPage({
         <p className="text-sm text-muted">{t.auth.signIn.description}</p>
       </div>
 
-      {params.changed ? (
+      {params.changed || params.deleted ? (
         <p
           role="status"
           className="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-muted"
         >
-          {t.auth.signIn.passwordChanged}
+          {params.deleted ? t.auth.signIn.accountDeleted : t.auth.signIn.passwordChanged}
         </p>
       ) : null}
 

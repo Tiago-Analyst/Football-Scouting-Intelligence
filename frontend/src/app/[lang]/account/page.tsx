@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { changePasswordAction, signOutEverywhereAction } from "@/app/actions/auth";
+import {
+  changePasswordAction,
+  deleteAccountAction,
+  signOutEverywhereAction,
+} from "@/app/actions/auth";
 import { AuthForm, PasswordField } from "@/components/auth/AuthForm";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -95,6 +99,27 @@ export default async function AccountPage() {
                 {a.signOutEverywhere}
               </Button>
             </form>
+          </CardBody>
+        </Card>
+
+        {/* Last, and apart from the harmless controls above: this one cannot be
+            undone. The password is the confirmation, as the backend requires. */}
+        <Card className="lg:col-span-2 border-danger/40">
+          <CardHeader title={a.deleteTitle} description={a.deleteDescription} />
+          <CardBody className="grid gap-6 lg:grid-cols-2">
+            <p className="max-w-xl text-sm text-muted">{a.deleteBody}</p>
+            <AuthForm
+              action={deleteAccountAction}
+              submitLabel={a.deleteSubmit}
+              copy={copy}
+              destructive
+            >
+              <PasswordField
+                name="password"
+                label={a.deletePassword}
+                autoComplete="current-password"
+              />
+            </AuthForm>
           </CardBody>
         </Card>
       </div>

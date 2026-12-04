@@ -49,7 +49,7 @@ test("both languages have the same sections, and the page is linked from the foo
   assert.match(read("src/lib/nav.ts"), /href: "\/privacy"/);
 });
 
-test("it says no account deletion button exists only while that is true", () => {
+test("the notice says there is no delete button only while that is true", () => {
   // When a delete control is added, the sentence promising "ask and it will be
   // done" is out of date and this test is the reminder to rewrite it.
   const hasControl =
