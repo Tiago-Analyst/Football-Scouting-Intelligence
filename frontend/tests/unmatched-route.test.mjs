@@ -59,6 +59,7 @@ test("every real first-level route still has its own directory", () => {
     "methodology",
     "opportunities",
     "players",
+    "privacy",
     "recruitment",
     "register",
     "replacements",

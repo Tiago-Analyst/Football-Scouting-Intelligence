@@ -45,6 +45,10 @@
     "about": {
       "label": "Sobre",
       "description": "Enquadramento do projeto."
-    }
+    },
+  "privacy": {
+    "label": "Privacidade",
+    "description": "O que o site guarda sobre si e como pedir a remoção."
+  }
   }
 }

@@ -45,6 +45,10 @@
     "about": {
       "label": "About",
       "description": "Project background."
-    }
+    },
+  "privacy": {
+    "label": "Privacy",
+    "description": "What the site keeps about you, and how to have it removed."
+  }
   }
 }

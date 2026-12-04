@@ -34,6 +34,7 @@ export const SECONDARY_NAV: NavItem[] = [
   { href: "/data-quality", key: "dataQuality" },
   { href: "/status", key: "status" },
   { href: "/about", key: "about" },
+  { href: "/privacy", key: "privacy" },
 ];
 
 export const ALL_NAV = [...PRIMARY_NAV, ...SECONDARY_NAV];

@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Aviso de privacidade",
+    "description": "Que dados pessoais este site guarda, porquê, durante quanto tempo e como os pedir para apagar."
+  },
+  "eyebrow": "Privacidade",
+  "title": "Aviso de privacidade",
+  "description": "O que este site guarda sobre si, porquê e como pedir a remoção. Ler esta página não exige conta.",
+  "updated": "Última atualização: 4 de dezembro de 2026.",
+  "sections": [
+    {
+      "title": "Quem é o responsável",
+      "paragraphs": [
+        "O {product} é um projeto pessoal de Tiago Marques, no Porto, Portugal, que decide que dados são recolhidos e porquê. Não existe nenhuma empresa por trás. O contacto faz-se pela ligação do LinkedIn na página Sobre."
+      ]
+    },
+    {
+      "title": "Se apenas lê o site",
+      "paragraphs": [
+        "Não precisa de conta para consultar jogadores, perfis ou a metodologia, e não lhe é pedido nada. O site não usa análise de tráfego, publicidade nem rastreadores de terceiros.",
+        "Como em qualquer site, as empresas que o alojam tratam o seu pedido e podem registá-lo, incluindo o endereço de rede de onde veio. Esses registos pertencem a quem aloja (indicados abaixo) e seguem as políticas dessas empresas, que este site não controla."
+      ]
+    },
+    {
+      "title": "Se criar uma conta",
+      "paragraphs": [
+        "Para iniciar sessão, o site guarda o seu email, um nome de apresentação opcional e a palavra-passe sob a forma de um hash irreversível (Argon2id). A palavra-passe em si nunca é guardada e ninguém aqui a consegue ler.",
+        "Tudo o que guarda fica associado à conta: listas de candidatos, os jogadores que nelas estão e o estado, as notas, os pontos fortes e as reservas que escrever. Nada é partilhado com outras contas.",
+        "Enquanto tem sessão iniciada, o servidor guarda um registo de cada sessão: quando começou, quando foi usada pela última vez e quando expira, com um hash do identificador da sessão em vez do identificador. Uma sessão dura até catorze dias, ou até terminar a sessão.",
+        "O fundamento legal é prestar o serviço que pediu ao registar-se. Os registos descritos na secção seguinte assentam no interesse legítimo em manter o serviço seguro."
+      ]
+    },
+    {
+      "title": "Proteção contra tentativas de adivinhar e abuso",
+      "paragraphs": [
+        "Para travar quem tenta adivinhar palavras-passe, cada início de sessão falhado é registado como um hash do email escrito (e não o email), juntamente com a hora. O email é convertido em hash porque a maior parte das falhas são erros de escrita ou emails de outras pessoas, e uma lista dessas não serve para nada e arrisca muito.",
+        "Quando o site consegue ver de que visitante vem um pedido, guarda também um hash com chave do endereço de rede desse visitante, para que quem tenta uma palavra-passe em muitas contas, ou cria muitas contas, possa ser travado. O endereço em si não é guardado.",
+        "Estes registos só são consultados quanto aos últimos quinze minutos. Ainda não são apagados automaticamente: os antigos são ignorados, não removidos."
+      ]
+    },
+    {
+      "title": "Cookies e armazenamento local",
+      "paragraphs": [
+        "O fri-locale lembra o idioma que escolheu, durante um ano. O fri-theme, no armazenamento local do navegador, lembra o tema claro ou escuro.",
+        "Só se iniciar sessão: o fri_session identifica a sua sessão (não legível por scripts, catorze dias) e o fri_user guarda o nome mostrado no cabeçalho para a página não piscar com um cabeçalho de visitante (legível por scripts, não dá acesso a nada, catorze dias). Terminar a sessão remove ambos.",
+        "Nenhum deles o rastreia e nenhum é partilhado. Por serem necessários para o que pediu, não é mostrado um aviso de consentimento."
+      ]
+    },
+    {
+      "title": "Quem trata os dados",
+      "paragraphs": [
+        "A Vercel serve o site a partir de Frankfurt, a Render corre a API a partir de Frankfurt e a Neon aloja a base de dados PostgreSQL. Tratam dados em nome deste projeto e apenas para o fazer funcionar. Os dados não são vendidos nem usados para outro fim que não seja fazer o site funcionar.",
+        "Os dados de futebol mostrados no site (jogadores, clubes, estatísticas, valores de mercado) vêm da FootyStats e do Transfermarkt. Dizem respeito a jogadores profissionais, não a utilizadores do site. Se estiver identificado e quiser corrigir algo, use o contacto acima."
+      ]
+    },
+    {
+      "title": "Os seus direitos",
+      "paragraphs": [
+        "Pode pedir para ver os seus dados, corrigi-los, apagá-los, limitar o seu uso, receber uma cópia ou opor-se à sua utilização. Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados (CNPD, cnpd.pt).",
+        "Apagar a conta remove a conta e tudo o que ela contém num só passo: listas, notas e sessões. Não é possível desfazer. Ainda não existe um botão para apagar na interface, por isso peça através do contacto acima e será feito a pedido. Na página da conta pode também mudar a palavra-passe ou terminar a sessão em todos os dispositivos."
+      ]
+    },
+    {
+      "title": "Alterações",
+      "paragraphs": [
+        "Se o que é recolhido mudar, esta página muda com isso e a data acima é atualizada."
+      ]
+    }
+  ]
+}
