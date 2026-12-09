@@ -54,6 +54,19 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   }
 }
 
+/**
+ * Whether the sign-up form should be offered. The backend is the control; this
+ * only avoids showing a form it would refuse, so any doubt reads as closed.
+ */
+export async function registrationIsOpen(): Promise<boolean> {
+  try {
+    const { data } = await apiFetchWithHeaders<{ open: boolean }>("/api/v1/auth/registration");
+    return data.open === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Extract the session token from FastAPI's `Set-Cookie`, if it issued one. */
 function tokenFromSetCookie(setCookie: string[]): string | null {
   for (const header of setCookie) {

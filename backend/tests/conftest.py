@@ -31,6 +31,8 @@ def build_settings(**overrides: Any) -> Settings:
         "postgres_user": "fri_app",
         "postgres_password": "test_password",
         "cors_allow_origins": ["http://localhost:3000"],
+        # Closed in the application; most tests need accounts to exist.
+        "registration_open": True,
         "rate_limit_per_minute": 120,
         "footystats_api_key": "",
         "log_format": "console",

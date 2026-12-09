@@ -208,6 +208,16 @@ OptionalUser = Annotated[UserAccount | None, Depends(get_optional_user)]
 # ---------------------------------------------------------------------------
 
 
+class RegistrationStatus(BaseModel):
+    open: bool
+
+
+@router.get("/registration", response_model=RegistrationStatus)
+def registration_status(settings: SettingsDep) -> RegistrationStatus:
+    """Whether the form should be offered. The refusal below is the control."""
+    return RegistrationStatus(open=settings.registration_open)
+
+
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(
     request: RegisterRequest,
@@ -224,6 +234,13 @@ def register(
     also starve ordinary page renders. Without `CALLER_TOKEN` there is no visitor
     to count and this does nothing, exactly as the sign-in count by caller.
     """
+    if not settings.registration_open:
+        raise AuthFailureError(
+            "Registration is closed.",
+            code="auth_registration_closed",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+
     caller_key = _trusted_caller_key(http_request, settings)
     retry_after = registration_retry_after(db, caller_key) if caller_key else 0
     if retry_after:
