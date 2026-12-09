@@ -117,6 +117,7 @@ Applied through Alembic migrations; never created by hand.
 
 | Table | Columns | Constraints | Indexes |
 | --- | ---: | ---: | ---: |
+| `auth_token` | 8 | 4 | 2 |
 | `bridge_player_source` | 7 | 4 | 1 |
 | `dim_club` | 5 | 2 | 2 |
 | `dim_competition` | 5 | 1 | 1 |
@@ -132,10 +133,10 @@ Applied through Alembic migrations; never created by hand.
 | `login_attempt` | 3 | 1 | 1 |
 | `shortlist` | 6 | 4 | 1 |
 | `shortlist_entry` | 11 | 5 | 2 |
-| `user_account` | 7 | 4 | 0 |
+| `user_account` | 8 | 4 | 0 |
 | `user_session` | 7 | 4 | 2 |
 
-17 tables, 110 constraints in total.
+18 tables, 114 constraints in total.
 
 The constraint count is high on purpose: section 24 requires that impossible
 values must not be *storable*, not merely that they are not written. A negative
