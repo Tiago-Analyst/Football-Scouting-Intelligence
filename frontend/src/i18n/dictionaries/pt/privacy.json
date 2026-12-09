@@ -35,7 +35,7 @@
       "paragraphs": [
         "Para travar quem tenta adivinhar palavras-passe, cada início de sessão falhado é registado como um hash do email escrito (e não o email), juntamente com a hora. O email é convertido em hash porque a maior parte das falhas são erros de escrita ou emails de outras pessoas, e uma lista dessas não serve para nada e arrisca muito.",
         "Quando o site consegue ver de que visitante vem um pedido, guarda também um hash com chave do endereço de rede desse visitante, para que quem tenta uma palavra-passe em muitas contas, ou cria muitas contas, possa ser travado. O endereço em si não é guardado.",
-        "Estes registos só são consultados quanto aos últimos quinze minutos. Ainda não são apagados automaticamente: os antigos são ignorados, não removidos."
+        "Estes registos só são consultados quanto aos últimos quinze minutos. Os mais antigos são apagados automaticamente na próxima vez que alguém inicie sessão, tente iniciá-la ou se registe."
       ]
     },
     {

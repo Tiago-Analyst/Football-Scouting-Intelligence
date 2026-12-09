@@ -205,8 +205,8 @@ one caller has created **10 accounts in 15 minutes** (`REGISTRATIONS_PER_CALLER`
   sign-ins, per address, and (when `CALLER_TOKEN` is set) failed sign-ins per
   visitor. Stated so that nobody reads the presence of a limiter
   as protection it does not offer.
-- **Nothing calls `purge_login_attempts`**, exactly as nothing calls
-  `purge_expired_sessions`. Neither is load-bearing: the throttle only ever
-  reads the last fifteen minutes, so old rows are ignored rather than wrong.
-  They accumulate until something runs the purge, and that something does not
-  exist yet.
+- **Old `login_attempt` rows are purged by sign-in activity, not on a timer.**
+  Every failed sign-in, successful sign-in and counted registration deletes rows
+  older than the fifteen-minute window. With no activity they wait for the next
+  one. Nothing calls `purge_expired_sessions`: expired sessions are refused but
+  accumulate until something runs it.
