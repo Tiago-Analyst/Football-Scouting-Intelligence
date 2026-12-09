@@ -102,6 +102,21 @@ services:
       - key: REGISTRATION_OPEN
         sync: false
 
+      # Transactional email through Resend (verification, password reset).
+      # Backend only. Until all three are set, no email can be sent and
+      # registration stays closed whatever REGISTRATION_OPEN says; signing in
+      # is unaffected.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: EMAIL_REPLY_TO
+        sync: false
+      - key: REQUIRE_VERIFIED_EMAIL
+        sync: false
+
       # Neon hands out a single connection string, and the settings accept one
       # directly - normalising `postgres://` or `postgresql://` onto the psycopg
       # driver this depends on.

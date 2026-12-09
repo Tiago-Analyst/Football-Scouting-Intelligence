@@ -417,9 +417,8 @@ def clear_failed_logins(session: Session, email: str) -> int:
 def purge_login_attempts(session: Session) -> int:
     """Delete rows too old to count. Nothing reads them after the window.
 
-    Run by every write to the table and every successful sign-in, so no job has
-    to be scheduled. shortcut: on a site nobody is signing in to, old rows wait
-    for the next sign-in; schedule it if retention needs a fixed deadline.
+    Run by every write to the table, every successful sign-in, and the hourly
+    pass in `cleanup_service`.
     """
     cutoff = datetime.now(UTC) - FAILED_LOGIN_WINDOW
     deleted = session.scalars(
@@ -575,8 +574,7 @@ def revoke_all_sessions(session: Session, user_id: int) -> int:
 def purge_expired_sessions(session: Session) -> int:
     """Delete sessions that expired long enough ago to be of no interest."""
     cutoff = datetime.now(UTC) - SESSION_LIFETIME
-    records = session.scalars(select(UserSession).where(UserSession.expires_at < cutoff)).all()
-    for record in records:
-        session.delete(record)
-    session.flush()
-    return len(records)
+    deleted = session.scalars(
+        delete(UserSession).where(UserSession.expires_at < cutoff).returning(UserSession.session_id)
+    ).all()
+    return len(deleted)

@@ -205,8 +205,9 @@ one caller has created **10 accounts in 15 minutes** (`REGISTRATIONS_PER_CALLER`
   sign-ins, per address, and (when `CALLER_TOKEN` is set) failed sign-ins per
   visitor. Stated so that nobody reads the presence of a limiter
   as protection it does not offer.
-- **Old `login_attempt` rows are purged by sign-in activity, not on a timer.**
-  Every failed sign-in, successful sign-in and counted registration deletes rows
-  older than the fifteen-minute window. With no activity they wait for the next
-  one. Nothing calls `purge_expired_sessions`: expired sessions are refused but
-  accumulate until something runs it.
+- **Dead authentication records are removed by an hourly pass inside the API**
+  (production only; also at start-up), `app/services/cleanup_service.py`:
+  throttle counts older than the fifteen-minute window, emailed links 24 hours
+  after they expired, and sessions 14 days after they expired. Sign-in activity
+  also purges old counts as it happens. The pass logs `auth_cleanup` with the
+  number removed of each.

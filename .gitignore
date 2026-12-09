@@ -8,6 +8,8 @@
 *.pem
 *.key
 secrets/
+# Local email "outbox": messages with working links in them.
+.email-outbox/
 
 # Credential notes kept loose in the working directory. `passneon.txt` held a
 # Neon connection password and was one `git add -A` away from this repository's
