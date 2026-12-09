@@ -171,7 +171,10 @@ export function ConfirmEmail({
     return (
       <Callout tone="warning" title={text.noTokenTitle}>
         {text.noTokenBody}{" "}
-        <Link href={localePath(locale, "/account")} className="font-medium text-accent hover:underline">
+        <Link
+          href={localePath(locale, "/account")}
+          className="font-medium text-accent hover:underline"
+        >
           {text.account}
         </Link>
       </Callout>
