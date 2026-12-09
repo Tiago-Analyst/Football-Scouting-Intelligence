@@ -35,7 +35,7 @@
       "paragraphs": [
         "To slow down someone guessing passwords, a failed sign-in is recorded as a hash of the email address typed (not the address) together with the time. The address is hashed because most failures are typos or other people's addresses, and a list of those would be worth nothing and risk much.",
         "Where the site can see which visitor a request came from, it also keeps a keyed hash of that visitor's network address, so one visitor trying one password on many accounts, or creating many accounts, can be slowed down. The address itself is not stored.",
-        "These records are only looked at for the last fifteen minutes. They are not yet deleted automatically, and old ones are ignored rather than removed."
+        "These records are only looked at for the last fifteen minutes. Older ones are deleted automatically the next time anyone signs in, tries to or registers."
       ]
     },
     {

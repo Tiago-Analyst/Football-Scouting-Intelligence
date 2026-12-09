@@ -7,6 +7,7 @@ keeps everyone else out — and leaks nothing while doing it — is not.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -39,6 +40,7 @@ from app.services.auth_service import (
     purge_expired_sessions,
     purge_login_attempts,
     record_failed_login,
+    record_registration,
     register_user,
     resolve_session,
     revoke_all_sessions,
@@ -548,6 +550,30 @@ class TestTheGuessThrottle:
 
         assert purge_login_attempts(db_session) >= 3
         assert self._attempts(db_session, email) == []
+
+    @pytest.mark.parametrize(
+        "activity",
+        [
+            lambda db, other: record_failed_login(db, other),
+            lambda db, other: record_registration(db, other),
+            lambda db, other: clear_failed_logins(db, other),
+        ],
+        ids=["failed-sign-in", "registration", "successful-sign-in"],
+    )
+    def test_any_sign_in_activity_removes_old_rows_and_keeps_recent_ones(
+        self, db_session: Session, activity: Callable[[Session, str], object]
+    ) -> None:
+        old, recent = self._email(), self._email()
+        self._fail(db_session, old, 2)
+        for attempt in self._attempts(db_session, old):
+            attempt.occurred_at -= FAILED_LOGIN_WINDOW + timedelta(minutes=1)
+        db_session.flush()
+        self._fail(db_session, recent, 1)
+
+        activity(db_session, self._email())
+
+        assert self._attempts(db_session, old) == []
+        assert len(self._attempts(db_session, recent)) == 1
 
 
 class TestAuthEndpoints:

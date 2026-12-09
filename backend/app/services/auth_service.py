@@ -30,7 +30,7 @@ from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
@@ -361,6 +361,7 @@ def registration_retry_after(session: Session, caller_key: str) -> int:
 
 def record_registration(session: Session, caller_key: str) -> None:
     """Count one account created by a caller."""
+    purge_login_attempts(session)
     session.add(
         LoginAttempt(email_hash=_registration_key(caller_key), occurred_at=datetime.now(UTC))
     )
@@ -392,6 +393,7 @@ def login_retry_after(session: Session, email: str) -> int:
 
 def record_failed_login(session: Session, email: str) -> None:
     """Count one failed attempt against an address."""
+    purge_login_attempts(session)
     session.add(LoginAttempt(email_hash=hash_email(email), occurred_at=datetime.now(UTC)))
     session.flush()
 
@@ -402,6 +404,7 @@ def clear_failed_logins(session: Session, email: str) -> int:
     So the wait can only ever be reached by consecutive failures, and somebody
     who mistypes a password six times and then gets it right starts from zero.
     """
+    purge_login_attempts(session)
     records = session.scalars(
         select(LoginAttempt).where(LoginAttempt.email_hash == hash_email(email))
     ).all()
@@ -412,19 +415,19 @@ def clear_failed_logins(session: Session, email: str) -> int:
 
 
 def purge_login_attempts(session: Session) -> int:
-    """Delete failures too old to count. Nothing reads them after the window.
+    """Delete rows too old to count. Nothing reads them after the window.
 
-    Not load-bearing, and nothing calls it yet - exactly as nothing calls
-    `purge_expired_sessions`. `login_retry_after` reads only the last window,
-    so an unpurged row is ignored rather than wrong; the rows accumulate until
-    something runs this, and that something does not exist.
+    Run by every write to the table and every successful sign-in, so no job has
+    to be scheduled. shortcut: on a site nobody is signing in to, old rows wait
+    for the next sign-in; schedule it if retention needs a fixed deadline.
     """
     cutoff = datetime.now(UTC) - FAILED_LOGIN_WINDOW
-    records = session.scalars(select(LoginAttempt).where(LoginAttempt.occurred_at <= cutoff)).all()
-    for record in records:
-        session.delete(record)
-    session.flush()
-    return len(records)
+    deleted = session.scalars(
+        delete(LoginAttempt)
+        .where(LoginAttempt.occurred_at <= cutoff)
+        .returning(LoginAttempt.email_hash)
+    ).all()
+    return len(deleted)
 
 
 def change_password(
