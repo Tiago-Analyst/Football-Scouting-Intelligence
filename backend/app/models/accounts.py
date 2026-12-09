@@ -54,6 +54,9 @@ class UserAccount(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: When this person proved they read mail at `email`. NULL for accounts
+    #: made before that was required; nothing sets it for them but doing so.
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         UniqueConstraint("email", name="uq_user_account_email"),
@@ -147,4 +150,37 @@ class LoginAttempt(Base):
         # the window scan is an index range rather than a filter over every
         # failure ever recorded.
         Index("ix_login_attempt_email_time", "email_hash", "occurred_at"),
+    )
+
+
+class AuthToken(Base):
+    """A link sent by email: single use, one purpose, short lived.
+
+    Only the hash is stored, as for sessions. `email` is here because a
+    registration link exists before any account does; `user_id` ties the other
+    purposes to an account, so deleting it takes them too.
+    """
+
+    __tablename__ = "auth_token"
+
+    token_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    purpose: Mapped[str] = mapped_column(String(32), nullable=False)
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("user_account.user_id", ondelete="CASCADE")
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_auth_token_hash"),
+        CheckConstraint(
+            "purpose IN ('register', 'verify_email', 'password_reset')", name="purpose_known"
+        ),
+        Index("ix_auth_token_email_purpose", "email", "purpose"),
+        Index("ix_auth_token_expiry", "expires_at"),
     )

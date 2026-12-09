@@ -18,6 +18,9 @@ dependencies = [
     # cryptography, and this is the one part of the system where a subtle
     # mistake is silently catastrophic.
     "argon2-cffi>=23.1",
+    # Transactional email (verification and password reset). Only
+    # `app.services.email_service` imports it.
+    "resend>=2.57",
     # Not imported anywhere here: a floor on a transitive dependency.
     #
     # certifi before 2026.10.19 ships `emSign ECC Root CA - G3`, whose

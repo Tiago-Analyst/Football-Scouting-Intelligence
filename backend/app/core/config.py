@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
@@ -170,6 +170,28 @@ class Settings(BaseSettings):
     #: that already exists does not depend on this.
     registration_open: bool = False
 
+    # -- Transactional email --------------------------------------------------
+    #: `resend` sends for real. `outbox` writes each message to a local folder
+    #: so the flows can be exercised without credentials; production refuses it.
+    email_provider: Literal["resend", "outbox"] = "resend"
+    resend_api_key: SecretStr = SecretStr("")
+    #: The sender, e.g. `Football Recruitment Intelligence <no-reply@mail.example.com>`.
+    email_from: str = ""
+    email_reply_to: str = ""
+    #: Where the links in an email point. Configuration, never a request header:
+    #: a link built from `Host` is one an attacker can aim anywhere.
+    app_public_url: str = ""
+    #: Seconds. A day to confirm an address, an hour to reset a password.
+    email_verification_token_ttl: int = Field(default=86_400, ge=300, le=604_800)
+    password_reset_token_ttl: int = Field(default=3_600, ge=300, le=86_400)
+    #: Where `outbox` writes. Git-ignored.
+    email_outbox_dir: str = ".email-outbox"
+
+    #: Whether an account whose address was never proven may use private
+    #: features. Only accounts older than email verification can be in that
+    #: state. Off until the owner has verified theirs.
+    require_verified_email: bool = False
+
     # -- FootyStats -----------------------------------------------------------
     # A real key has been used and the mapping validated against real responses;
     # see docs/footystats_provider_status.md. Never logged, never serialised
@@ -196,6 +218,21 @@ class Settings(BaseSettings):
     # -- Logging --------------------------------------------------------------
     log_level: str = "INFO"
     log_format: str = "console"
+
+    @field_validator("app_public_url")
+    @classmethod
+    def _check_public_url(cls, value: str) -> str:
+        """An origin and nothing else, over https unless it is this machine."""
+        value = value.strip().rstrip("/")
+        if not value:
+            return value
+        parts = urlsplit(value)
+        local = parts.hostname in {"localhost", "127.0.0.1"}
+        if parts.scheme != "https" and not (parts.scheme == "http" and local):
+            raise ValueError("APP_PUBLIC_URL must be https (http only for localhost).")
+        if not parts.hostname or parts.username or parts.path or parts.query or parts.fragment:
+            raise ValueError("APP_PUBLIC_URL must be an origin, with no path or query.")
+        return value
 
     @field_validator("cors_allow_origins", mode="before")
     @classmethod
@@ -246,6 +283,15 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env is AppEnv.PRODUCTION
+
+    @property
+    def email_configured(self) -> bool:
+        """Whether an email can actually be sent, with a link that works."""
+        if not self.app_public_url:
+            return False
+        if self.email_provider == "outbox":
+            return not self.is_production
+        return bool(self.resend_api_key.get_secret_value().strip() and self.email_from.strip())
 
     @property
     def footystats_configured(self) -> bool:
@@ -299,6 +345,8 @@ class Settings(BaseSettings):
             # role - and getting that wrong has taken this service down.
             "pooled": is_pooled(self.sqlalchemy_url),
             "footystats_configured": self.footystats_configured,
+            "email_configured": self.email_configured,
+            "registration_open": self.registration_open,
         }
 
 

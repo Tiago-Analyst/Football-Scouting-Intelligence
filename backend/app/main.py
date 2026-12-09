@@ -19,6 +19,7 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import register_middleware
 from app.services.analytics_service import get_analytics_view
+from app.services.cleanup_service import start_cleanup_thread
 
 log = get_logger(__name__)
 
@@ -60,8 +61,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if db_ok and settings.is_production:
         threading.Thread(target=_build_view_early, name="analytics-view", daemon=True).start()
 
+    stop_cleanup = threading.Event()
+    if settings.is_production:
+        start_cleanup_thread(stop_cleanup)
+
     yield
 
+    stop_cleanup.set()
     dispose_engine()
     log.info("shutdown")
 

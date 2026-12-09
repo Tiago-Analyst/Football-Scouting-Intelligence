@@ -73,6 +73,9 @@ OPERATIONAL = {
     # promotion swapping it away would hand an attacker a cleared counter
     # every time the pipeline published.
     "login_attempt",
+    # Emailed links belong to people too, and swapping them away would kill
+    # every link in flight whenever the pipeline published.
+    "auth_token",
 }
 
 
