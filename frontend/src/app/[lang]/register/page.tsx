@@ -29,6 +29,9 @@ export default async function RegisterPage({
   if (!(await registrationIsOpen())) {
     return (
       <div className="mx-auto w-full max-w-md space-y-6">
+        <h1 className="text-center text-2xl font-semibold tracking-tight">
+          {t.auth.register.title}
+        </h1>
         <Callout tone="note" title={t.auth.register.closedTitle}>
           {t.auth.register.closedBody}
         </Callout>
