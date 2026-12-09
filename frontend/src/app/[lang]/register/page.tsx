@@ -8,7 +8,8 @@ import { Card, CardBody, CardFooter } from "@/components/ui/Card";
 import { Field, TextInput } from "@/components/ui/Field";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/auth";
+import { Callout } from "@/components/ui/States";
+import { getCurrentUser, registrationIsOpen } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -24,6 +25,25 @@ export default async function RegisterPage({
   const copy = { ...t.auth.form, errors: t.auth.errors };
   const params = await searchParams;
   if (await getCurrentUser()) redirect(localePath(await getLocale(), "/account"));
+
+  if (!(await registrationIsOpen())) {
+    return (
+      <div className="mx-auto w-full max-w-md space-y-6">
+        <h1 className="text-center text-2xl font-semibold tracking-tight">
+          {t.auth.register.title}
+        </h1>
+        <Callout tone="note" title={t.auth.register.closedTitle}>
+          {t.auth.register.closedBody}
+        </Callout>
+        <p className="text-center text-sm text-muted">
+          {t.auth.register.haveAccount}{" "}
+          <Link href="/sign-in" className="font-medium text-accent hover:underline">
+            {t.auth.register.signIn}
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-md space-y-6">

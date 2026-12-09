@@ -96,6 +96,12 @@ services:
       - key: LOG_FORMAT
         value: json
 
+      # Whether strangers may create accounts. Unset means closed; set it to
+      # "true" in the dashboard only after the launch checklist passes. Not
+      # fixed here, so a blueprint sync cannot undo that decision either way.
+      - key: REGISTRATION_OPEN
+        sync: false
+
       # Neon hands out a single connection string, and the settings accept one
       # directly - normalising `postgres://` or `postgresql://` onto the psycopg
       # driver this depends on.

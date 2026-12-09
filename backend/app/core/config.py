@@ -163,6 +163,13 @@ class Settings(BaseSettings):
     #: account only, as before.
     caller_token: str | None = None
 
+    #: Whether a stranger may create an account.
+    #:
+    #: Closed unless the environment says otherwise, so that a deployment that
+    #: has not thought about it does not take sign-ups. Signing in to an account
+    #: that already exists does not depend on this.
+    registration_open: bool = False
+
     # -- FootyStats -----------------------------------------------------------
     # A real key has been used and the mapping validated against real responses;
     # see docs/footystats_provider_status.md. Never logged, never serialised
