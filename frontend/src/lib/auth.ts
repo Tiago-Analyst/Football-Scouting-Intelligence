@@ -100,7 +100,9 @@ export async function adoptSession(
   if (name) {
     jar.set({
       name: IDENTITY_COOKIE,
-      value: encodeURIComponent(name),
+      // Not encoded here: Next encodes cookie values itself, and doing both left
+      // the header showing "%40" for "@" and "%C3%A3" for "ã".
+      value: name,
       // Readable by script. That is the whole purpose, and it is safe because
       // the value grants nothing: the server does not accept it as identity.
       httpOnly: false,
