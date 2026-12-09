@@ -3,7 +3,7 @@
  *
  * The backend sees only Vercel's address, so the sign-in action forwards the
  * visitor's, with a shared secret the backend checks. These tests pin the
- * rule that decides whether anything is forwarded, and that only sign-in does.
+ * rule that decides whether anything is forwarded, and which actions forward it.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -38,15 +38,17 @@ test("x-real-ip wins, else the first x-forwarded-for entry", () => {
   assert.equal(callerAddress(lookup({})), null);
 });
 
-test("only sign-in and registration forward it, through the generic headers option", () => {
+test("every action the backend limits by visitor forwards the address", () => {
   const action = read("src/app/actions/auth.ts");
-  assert.equal(action.split("callerHeaders(await headers())").length - 1, 2);
-  const signIn = action.slice(action.indexOf("export async function signInAction"));
-  const signInBody = signIn.slice(0, signIn.indexOf("export async function registerAction"));
-  assert.match(signInBody, /headers: callerHeaders\(await headers\(\)\)/);
-  const register = action.slice(action.indexOf("export async function registerAction"));
-  const registerBody = register.slice(0, register.indexOf("export async function signOutAction"));
-  assert.match(registerBody, /headers: callerHeaders\(await headers\(\)\)/);
+  const body = (name) => {
+    const from = action.slice(action.indexOf(`export async function ${name}`) + 1);
+    return from.slice(0, from.indexOf("export "));
+  };
+  const limited = ["signInAction", "startRegistrationAction", "requestVerificationAction"];
+  for (const name of limited) {
+    assert.match(body(name), /callerHeaders\(await headers\(\)\)/, name);
+  }
+  assert.equal(action.split("callerHeaders(await headers())").length - 1, limited.length);
   assert.match(read("src/lib/api.ts"), /\.\.\.\(options\.headers \?\? \{\}\)/);
 });
 

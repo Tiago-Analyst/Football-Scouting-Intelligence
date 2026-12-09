@@ -294,6 +294,17 @@ class Settings(BaseSettings):
         return bool(self.resend_api_key.get_secret_value().strip() and self.email_from.strip())
 
     @property
+    def registration_available(self) -> bool:
+        """Open, AND able to prove who owns an address without being bypassed.
+
+        In production that also needs `CALLER_TOKEN`: without it nothing tells
+        the frontend's requests from a script posting to this API directly.
+        """
+        if not (self.registration_open and self.email_configured):
+            return False
+        return bool(self.caller_token) or not self.is_production
+
+    @property
     def footystats_configured(self) -> bool:
         """True only when a non-empty FootyStats key is present.
 
@@ -346,7 +357,7 @@ class Settings(BaseSettings):
             "pooled": is_pooled(self.sqlalchemy_url),
             "footystats_configured": self.footystats_configured,
             "email_configured": self.email_configured,
-            "registration_open": self.registration_open,
+            "registration_available": self.registration_available,
         }
 
 

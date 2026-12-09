@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/ui/AppLink";
 import { redirect } from "next/navigation";
 
-import { registerAction } from "@/app/actions/auth";
-import { AuthForm, EmailField, PasswordField } from "@/components/auth/AuthForm";
+import { startRegistrationAction } from "@/app/actions/auth";
+import { AuthForm, EmailField } from "@/components/auth/AuthForm";
 import { Card, CardBody, CardFooter } from "@/components/ui/Card";
-import { Field, TextInput } from "@/components/ui/Field";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/routing";
 import { Callout } from "@/components/ui/States";
@@ -16,15 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.auth.register.metaTitle, description: t.auth.register.metaDescription };
 }
 
-export default async function RegisterPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>;
-}) {
+export default async function RegisterPage() {
   const t = await getDictionary();
   const copy = { ...t.auth.form, errors: t.auth.errors };
-  const params = await searchParams;
-  if (await getCurrentUser()) redirect(localePath(await getLocale(), "/account"));
+  const locale = await getLocale();
+  if (await getCurrentUser()) redirect(localePath(locale, "/account"));
 
   if (!(await registrationIsOpen())) {
     return (
@@ -54,34 +49,13 @@ export default async function RegisterPage({
 
       <Card>
         <CardBody>
-          <AuthForm action={registerAction} submitLabel={t.auth.register.submit} copy={copy}>
-            <input type="hidden" name="next" value={params.next ?? "/"} />
+          <AuthForm
+            action={startRegistrationAction}
+            submitLabel={t.auth.register.submit}
+            copy={copy}
+          >
+            <input type="hidden" name="locale" value={locale} />
             <EmailField copy={copy} autoFocus />
-            <Field
-              label={t.auth.register.displayName}
-              htmlFor="display_name"
-              hint={t.auth.register.displayNameHint}
-            >
-              <TextInput
-                id="display_name"
-                name="display_name"
-                type="text"
-                maxLength={120}
-                autoComplete="name"
-              />
-            </Field>
-            <PasswordField
-              label={t.auth.form.password}
-              autoComplete="new-password"
-              minLength={10}
-              hint={t.auth.register.passwordHint}
-            />
-            <PasswordField
-              name="confirm_password"
-              label={t.auth.register.confirmPassword}
-              autoComplete="new-password"
-              minLength={10}
-            />
           </AuthForm>
         </CardBody>
         <CardFooter className="text-center text-muted">

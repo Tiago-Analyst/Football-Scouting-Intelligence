@@ -1,7 +1,7 @@
 """Shortlist endpoints.
 
 Every route here requires an account and operates only on what that account
-owns. `CurrentUser` supplies the identity; the service layer scopes every query
+owns. `VerifiedUser` supplies the identity; the service layer scopes every query
 to it, so there is no route that can read a shortlist by id alone.
 
 Two things the spec is specific about (sections 16 and 26) are enforced here
@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 
 from app.analytics.percentiles import PercentileScope
 from app.api.deps import SessionDep
-from app.api.v1.auth import CurrentUser
+from app.api.v1.auth import VerifiedUser
 from app.api.v1.players import (
     PROFILE_METRICS,
     ranked_context,
@@ -159,14 +159,14 @@ def to_entry(entry: svc.ShortlistEntry, view: AnalyticsView) -> ShortlistEntryOu
 
 
 @router.get("", response_model=list[ShortlistOut])
-def list_shortlists(user: CurrentUser, db: SessionDep) -> list[ShortlistOut]:
+def list_shortlists(user: VerifiedUser, db: SessionDep) -> list[ShortlistOut]:
     """Your shortlists, most recently changed first."""
     return [to_shortlist(s) for s in svc.list_shortlists(db, user_id=user.user_id)]
 
 
 @router.post("", response_model=ShortlistOut, status_code=status.HTTP_201_CREATED)
 def create_shortlist(
-    request: CreateShortlistRequest, user: CurrentUser, db: SessionDep
+    request: CreateShortlistRequest, user: VerifiedUser, db: SessionDep
 ) -> ShortlistOut:
     shortlist = svc.create_shortlist(
         db, user_id=user.user_id, name=request.name, description=request.description
@@ -183,7 +183,7 @@ def create_shortlist(
 
 
 @router.get("/{shortlist_id}", response_model=ShortlistDetail)
-def get_shortlist(shortlist_id: int, user: CurrentUser, db: SessionDep) -> ShortlistDetail:
+def get_shortlist(shortlist_id: int, user: VerifiedUser, db: SessionDep) -> ShortlistDetail:
     """One shortlist with its players resolved against the current data."""
     shortlist = svc.get_shortlist(db, user_id=user.user_id, shortlist_id=shortlist_id)
     entries = svc.list_entries(db, shortlist_id=shortlist_id)
@@ -202,7 +202,7 @@ def get_shortlist(shortlist_id: int, user: CurrentUser, db: SessionDep) -> Short
 
 @router.patch("/{shortlist_id}", response_model=ShortlistOut)
 def update_shortlist(
-    shortlist_id: int, request: UpdateShortlistRequest, user: CurrentUser, db: SessionDep
+    shortlist_id: int, request: UpdateShortlistRequest, user: VerifiedUser, db: SessionDep
 ) -> ShortlistOut:
     shortlist = svc.update_shortlist(
         db,
@@ -225,7 +225,7 @@ def update_shortlist(
 
 
 @router.delete("/{shortlist_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_shortlist(shortlist_id: int, user: CurrentUser, db: SessionDep) -> Response:
+def delete_shortlist(shortlist_id: int, user: VerifiedUser, db: SessionDep) -> Response:
     svc.delete_shortlist(db, user_id=user.user_id, shortlist_id=shortlist_id)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -242,7 +242,7 @@ def delete_shortlist(shortlist_id: int, user: CurrentUser, db: SessionDep) -> Re
     status_code=status.HTTP_201_CREATED,
 )
 def add_entry(
-    shortlist_id: int, request: AddEntryRequest, user: CurrentUser, db: SessionDep
+    shortlist_id: int, request: AddEntryRequest, user: VerifiedUser, db: SessionDep
 ) -> ShortlistEntryOut:
     """Save a player. Saving one that is already saved is not an error."""
     view = get_analytics_view()
@@ -266,7 +266,7 @@ def add_entry(
 
 @router.put("/{shortlist_id}/entries/{player_id}/note", response_model=ShortlistEntryOut)
 def set_note(
-    shortlist_id: int, player_id: str, request: NoteRequest, user: CurrentUser, db: SessionDep
+    shortlist_id: int, player_id: str, request: NoteRequest, user: VerifiedUser, db: SessionDep
 ) -> ShortlistEntryOut:
     """Write, replace or clear your note on a saved player."""
     entry = svc.set_note(
@@ -285,7 +285,7 @@ def set_assessment(
     shortlist_id: int,
     player_id: str,
     request: AssessmentRequest,
-    user: CurrentUser,
+    user: VerifiedUser,
     db: SessionDep,
 ) -> ShortlistEntryOut:
     """Record where a player has got to, and the case for and against.
@@ -312,7 +312,7 @@ def set_assessment(
 
 
 @router.delete("/{shortlist_id}/entries/{player_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remove_entry(shortlist_id: int, player_id: str, user: CurrentUser, db: SessionDep) -> Response:
+def remove_entry(shortlist_id: int, player_id: str, user: VerifiedUser, db: SessionDep) -> Response:
     removed = svc.remove_entry(
         db, user_id=user.user_id, shortlist_id=shortlist_id, player_key=player_id
     )
@@ -330,7 +330,7 @@ def remove_entry(shortlist_id: int, player_id: str, user: CurrentUser, db: Sessi
 @router.get("/{shortlist_id}/compare", response_model=ComparisonResponse)
 def compare(
     shortlist_id: int,
-    user: CurrentUser,
+    user: VerifiedUser,
     db: SessionDep,
     players: Annotated[list[str] | None, Query(alias="player")] = None,
     scope: str = Query(default="competition"),
@@ -540,7 +540,7 @@ def _cell(value: object) -> str:
 
 
 @router.get("/{shortlist_id}/export.csv")
-def export_csv(shortlist_id: int, user: CurrentUser, db: SessionDep) -> Response:
+def export_csv(shortlist_id: int, user: VerifiedUser, db: SessionDep) -> Response:
     """Download this shortlist as CSV.
 
     Scoped to one shortlist owned by the requester. Unresolvable entries are

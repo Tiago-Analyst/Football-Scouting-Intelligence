@@ -18,7 +18,9 @@ import { redirect } from "next/navigation";
 import { ApiError, apiFetchWithHeaders } from "@/lib/api";
 import { callerHeaders } from "@/lib/caller";
 import { SESSION_MAX_AGE, adoptSession, clearSession, sessionHeader } from "@/lib/auth";
-import { actionPath } from "@/i18n/redirect";
+import { isEnabled, type Locale } from "@/i18n/config";
+import { actionLocale, actionPath } from "@/i18n/redirect";
+import { localePath } from "@/i18n/routing";
 import type { FormState } from "@/lib/forms";
 import type { AuthUser } from "@/types/api";
 
@@ -94,37 +96,133 @@ export async function signInAction(_previous: FormState, data: FormData): Promis
   redirect(await actionPath(safeRedirect(data.get("next"))));
 }
 
-export async function registerAction(_previous: FormState, data: FormData): Promise<FormState> {
-  const email = field(data, "email").trim();
-  const password = field(data, "password");
-  const confirm = field(data, "confirm_password");
-  const displayName = field(data, "display_name").trim();
+/** The language of the page the form was on, which a cookie may not yet say. */
+async function formLocale(data: FormData): Promise<Locale> {
+  const stated = field(data, "locale");
+  return isEnabled(stated) ? stated : await actionLocale();
+}
 
-  if (!email || !password) {
-    return {
-      error: "Enter an email address and a password.",
-      errorCode: "auth_missing_registration",
-    };
+/**
+ * Step one of registration: an address, and nothing else.
+ *
+ * The backend answers the same way whether or not it has an account, so this
+ * does too: always on to "check your email".
+ */
+export async function startRegistrationAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const email = field(data, "email").trim();
+  if (!email) {
+    return { error: "Enter your email address.", errorCode: "auth_missing_email" };
   }
-  // Checked here as well as in the browser: the required/minlength attributes
-  // on the inputs are a convenience, not a control.
-  if (password !== confirm) {
-    return { error: "The two passwords do not match.", errorCode: "auth_passwords_differ" };
-  }
+  const locale = await formLocale(data);
 
   try {
-    const { setCookie, data } = await apiFetchWithHeaders<AuthUser>("/api/v1/auth/register", {
+    await apiFetchWithHeaders("/api/v1/auth/register/start", {
       method: "POST",
-      body: { email, password, display_name: displayName || null },
-      // Who is asking, so the backend can cap the accounts one visitor creates.
+      body: { email, locale },
+      // Who is asking, so the backend can cap the emails one visitor causes.
       headers: callerHeaders(await headers()),
     });
-    await adoptSession(setCookie, SESSION_MAX_AGE, data);
   } catch (error) {
     return refusal(error);
   }
 
-  redirect(await actionPath(safeRedirect(data.get("next"))));
+  redirect(localePath(locale, "/register/check-email"));
+}
+
+export type LinkState = "valid" | "expired" | "used" | "invalid" | "unknown";
+
+/** What a registration link would do, without using it up. */
+export async function checkRegistrationLinkAction(token: string): Promise<LinkState> {
+  try {
+    const { data } = await apiFetchWithHeaders<{ state: LinkState }>(
+      "/api/v1/auth/register/check",
+      { method: "POST", body: { token } },
+    );
+    return data.state;
+  } catch {
+    return "unknown";
+  }
+}
+
+/** Step two: whoever holds the emailed link chooses the password. */
+export async function completeRegistrationAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const password = field(data, "password");
+  if (password !== field(data, "confirm_password")) {
+    return { error: "The two passwords do not match.", errorCode: "auth_passwords_differ" };
+  }
+
+  try {
+    const { setCookie, data: user } = await apiFetchWithHeaders<AuthUser>(
+      "/api/v1/auth/register/complete",
+      {
+        method: "POST",
+        body: {
+          token: field(data, "token"),
+          password,
+          display_name: field(data, "display_name").trim() || null,
+        },
+      },
+    );
+    await adoptSession(setCookie, SESSION_MAX_AGE, user);
+  } catch (error) {
+    return refusal(error);
+  }
+
+  redirect(localePath(await formLocale(data), "/account?verified=1"));
+}
+
+/** Send the signed-in account a link proving it reads its address. */
+export async function requestVerificationAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const locale = await formLocale(data);
+  const cookie = await sessionHeader();
+  if (!cookie) {
+    return { error: "Your session has ended. Sign in again.", errorCode: "auth_session_ended" };
+  }
+
+  try {
+    const { data: result } = await apiFetchWithHeaders<{ sent: boolean }>(
+      "/api/v1/auth/verify-email/request",
+      { method: "POST", cookie, body: { locale }, headers: callerHeaders(await headers()) },
+    );
+    if (!result.sent) {
+      return { error: "The email could not be sent.", errorCode: "auth_email_not_sent" };
+    }
+  } catch (error) {
+    return refusal(error);
+  }
+
+  redirect(localePath(locale, "/account?verification=sent"));
+}
+
+export async function confirmVerificationAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const cookie = await sessionHeader();
+  if (!cookie) {
+    return { error: "Your session has ended. Sign in again.", errorCode: "auth_session_ended" };
+  }
+
+  try {
+    await apiFetchWithHeaders("/api/v1/auth/verify-email/confirm", {
+      method: "POST",
+      cookie,
+      body: { token: field(data, "token") },
+    });
+  } catch (error) {
+    return refusal(error);
+  }
+
+  redirect(localePath(await formLocale(data), "/account?verified=1"));
 }
 
 export async function signOutAction(): Promise<void> {

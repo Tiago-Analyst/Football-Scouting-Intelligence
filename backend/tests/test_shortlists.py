@@ -42,6 +42,7 @@ from app.services.shortlist_service import (
     set_note,
     update_shortlist,
 )
+from tests.conftest import sign_up
 
 pytestmark = pytest.mark.integration
 
@@ -351,8 +352,8 @@ def signed_in(client: TestClient) -> Iterator[TestClient]:
     is real and has to be cleaned up. Deleting it cascades the shortlists away.
     """
     email = f"api-{secrets.token_hex(6)}@example.test"
-    response = client.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
-    assert response.status_code == 201
+    response = sign_up(client, email, PASSWORD)
+    assert response.status_code == 200
     yield client
 
     from app.core.database import get_engine
@@ -447,13 +448,13 @@ class TestShortlistEndpoints:
         first = f"owner-{secrets.token_hex(6)}@example.test"
         second = f"other-{secrets.token_hex(6)}@example.test"
 
-        client.post("/api/v1/auth/register", json={"email": first, "password": PASSWORD})
+        sign_up(client, first, PASSWORD)
         shortlist_id = client.post("/api/v1/shortlists", json={"name": "Private"}).json()[
             "shortlist_id"
         ]
         client.post("/api/v1/auth/logout")
 
-        client.post("/api/v1/auth/register", json={"email": second, "password": PASSWORD})
+        sign_up(client, second, PASSWORD)
         assert client.get(f"/api/v1/shortlists/{shortlist_id}").status_code == 404
         assert client.delete(f"/api/v1/shortlists/{shortlist_id}").status_code == 404
         assert client.get(f"/api/v1/shortlists/{shortlist_id}/export.csv").status_code == 404

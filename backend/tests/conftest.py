@@ -8,6 +8,7 @@ through `app.dependency_overrides` rather than by patching module internals.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -17,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.database import get_engine
 from app.main import create_app
+from app.services.auth_service import register_user
 
 
 def build_settings(**overrides: Any) -> Settings:
@@ -47,6 +49,19 @@ def build_client(settings: Settings) -> TestClient:
     app = create_app(settings)
     app.dependency_overrides[get_settings] = lambda: settings
     return TestClient(app, raise_server_exceptions=False)
+
+
+def sign_up(api: TestClient, email: str, password: str) -> Any:
+    """A verified account, made directly and then signed in through the API.
+
+    For tests about what an account can do. Registration itself, which takes an
+    emailed link, is tested in `test_registration.py`.
+    """
+    with Session(get_engine()) as db:
+        user = register_user(db, email=email, password=password)
+        user.email_verified_at = datetime.now(UTC)
+        db.commit()
+    return api.post("/api/v1/auth/login", json={"email": email, "password": password})
 
 
 @pytest.fixture
