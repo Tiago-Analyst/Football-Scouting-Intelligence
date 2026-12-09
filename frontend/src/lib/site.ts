@@ -67,6 +67,8 @@ export const DISALLOWED = [
   "/sign-in", // no value in a search result
   "/register",
   "/verify-email", // reached from an email
+  "/forgot-password",
+  "/reset-password",
   "/design-system", // internal reference
   "/status", // operational
   "/players/", // profiles of named people; see INDEXABLE_ROUTES

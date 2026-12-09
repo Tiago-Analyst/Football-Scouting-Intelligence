@@ -534,7 +534,7 @@ prompts for:
 | `FOOTYSTATS_API_KEY` | only if a subscription is in use |
 | `BUILD_TOKEN` | any long random string; the same value goes to Vercel |
 | `INTERNAL_TOKEN` | a different long random string; also to Vercel and GitHub |
-| `CALLER_TOKEN` | a third long random string; also to Vercel. Optional: unset, sign-in is limited per account only |
+| `CALLER_TOKEN` | a third long random string; also to Vercel. Unset, sign-in is limited per account only and registration cannot open (see `docs/email_setup.md`) |
 
 `CORS_ALLOW_ORIGINS` is a chicken-and-egg: Vercel has to exist first to have an
 origin. Deploy the frontend, then come back and set it. A wildcard is not an

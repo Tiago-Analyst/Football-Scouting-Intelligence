@@ -1,4 +1,4 @@
-"""Registration and verification: everything that proves who reads an address.
+"""Registration, verification and recovery: whatever rests on reading an address.
 
 REGISTRATION IS TWO STEPS, EMAIL FIRST
 
@@ -38,6 +38,7 @@ from app.api.v1.auth import (
     UserOut,
     _refused,
     _trusted_caller_key,
+    cleared_session_response,
     set_session_cookie,
     to_user,
 )
@@ -54,6 +55,7 @@ from app.services.auth_service import (
     claim_email_send,
     create_session,
     register_user,
+    set_new_password,
     validate_email,
     validate_password,
 )
@@ -104,11 +106,30 @@ class VerifySent(BaseModel):
     sent: bool
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(max_length=320)
+    locale: Locale = "en"
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(max_length=200)
+    password: str = Field(max_length=MAX_PASSWORD_LENGTH)
+    locale: Locale = "en"
+
+
 def _closed() -> AuthFailureError:
     return AuthFailureError(
         "Registration is closed.",
         code="auth_registration_closed",
         status_code=status.HTTP_403_FORBIDDEN,
+    )
+
+
+def _email_unavailable() -> AuthFailureError:
+    return AuthFailureError(
+        "Email is not available right now.",
+        code="auth_email_unavailable",
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
     )
 
 
@@ -253,11 +274,7 @@ def verify_email_request(
     if user.email_verified_at is not None:
         return VerifySent(sent=False)
     if mail is None:
-        raise AuthFailureError(
-            "Email is not available right now.",
-            code="auth_email_unavailable",
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        )
+        raise _email_unavailable()
     _claim_send(db, user.email, _trusted_caller_key(http_request, settings))
     token, token_id = issue_token(
         db,
@@ -284,3 +301,90 @@ def verify_email_confirm(request: TokenRequest, user: CurrentUser, db: SessionDe
     user.email_verified_at = datetime.now(UTC)
     db.commit()
     return to_user(user)
+
+
+# ---------------------------------------------------------------------------
+# Password recovery
+#
+# Only an account whose address was proven can be reset by mail. For an older,
+# unproven one, holding the address is not evidence of owning what is saved in
+# it, so nothing is sent; its owner proves the address while signed in.
+# ---------------------------------------------------------------------------
+
+
+def _send_reset(email: str, locale: Locale, ttl: int, mail: EmailService) -> None:
+    """After the response, so neither it nor its timing says who has an account."""
+    with Session(get_engine()) as db:
+        user = db.scalar(select(UserAccount).where(UserAccount.email == email))
+        if user is None or not user.is_active or user.email_verified_at is None:
+            return
+        token, token_id = issue_token(
+            db,
+            purpose=Purpose.PASSWORD_RESET,
+            email=email,
+            user_id=user.user_id,
+            ttl_seconds=ttl,
+        )
+        db.commit()
+    mail.send_password_reset_email(email, locale, token, f"reset/{token_id}")
+
+
+@router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
+def password_forgot(
+    request: ForgotPasswordRequest,
+    http_request: Request,
+    background: BackgroundTasks,
+    db: SessionDep,
+    settings: SettingsDep,
+    mail: EmailDep,
+) -> Response:
+    """Email a reset link, if there is an account this may be done for."""
+    if mail is None:
+        raise _email_unavailable()
+    caller_key = require_public_caller(http_request, settings)
+    try:
+        email = validate_email(request.email)
+    except InvalidEmail as exc:
+        raise _refused(exc, 422) from exc
+    _claim_send(db, email, caller_key)
+    background.add_task(_send_reset, email, request.locale, settings.password_reset_token_ttl, mail)
+    return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+@router.post("/password/check", response_model=TokenStatus)
+def password_check(request: TokenRequest, db: SessionDep) -> TokenStatus:
+    """What the link would do. Spends nothing."""
+    return TokenStatus(state=inspect_token(db, request.token, Purpose.PASSWORD_RESET))
+
+
+@router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
+def password_reset(
+    request: ResetPasswordRequest,
+    background: BackgroundTasks,
+    db: SessionDep,
+    settings: SettingsDep,
+    mail: EmailDep,
+) -> Response:
+    """Set a new password. Every session ends and nobody is signed in by it."""
+    try:
+        # Before the token is spent: a short password must not cost the link.
+        validate_password(request.password)
+        record = consume_token(db, request.token, Purpose.PASSWORD_RESET)
+        user = db.get(UserAccount, record.user_id)
+        if user is None or not user.is_active:
+            raise TokenRefused(TokenState.INVALID)
+    except WeakPassword as exc:
+        raise _refused(exc, 422) from exc
+    except TokenRefused as refused:
+        raise _link_refused(refused) from refused
+
+    set_new_password(db, user, request.password)
+    db.commit()
+    if mail is not None:
+        background.add_task(
+            mail.send_password_changed_email,
+            user.email,
+            request.locale,
+            f"changed/{record.token_id}",
+        )
+    return cleared_session_response(settings)

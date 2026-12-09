@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; changed?: string; deleted?: string }>;
+  searchParams: Promise<{ next?: string; changed?: string; deleted?: string; reset?: string }>;
 }) {
   const t = await getDictionary();
   const copy = { ...t.auth.form, errors: t.auth.errors };
@@ -31,18 +31,33 @@ export default async function SignInPage({
         <p className="text-sm text-muted">{t.auth.signIn.description}</p>
       </div>
 
-      {params.changed || params.deleted ? (
+      {params.changed || params.deleted || params.reset ? (
         <p
           role="status"
           className="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-muted"
         >
-          {params.deleted ? t.auth.signIn.accountDeleted : t.auth.signIn.passwordChanged}
+          {params.deleted
+            ? t.auth.signIn.accountDeleted
+            : params.reset
+              ? t.auth.signIn.passwordReset
+              : t.auth.signIn.passwordChanged}
         </p>
       ) : null}
 
       <Card>
         <CardBody>
-          <AuthForm action={signInAction} submitLabel={t.auth.signIn.submit} copy={copy}>
+          <AuthForm
+            action={signInAction}
+            submitLabel={t.auth.signIn.submit}
+            copy={copy}
+            footer={
+              <p className="text-center text-sm">
+                <Link href="/forgot-password" className="font-medium text-accent hover:underline">
+                  {t.auth.signIn.forgot}
+                </Link>
+              </p>
+            }
+          >
             {/* Preserved across the post so a redirect to sign-in returns you
                 to the page you were on. Validated server-side. */}
             <input type="hidden" name="next" value={params.next ?? "/"} />
