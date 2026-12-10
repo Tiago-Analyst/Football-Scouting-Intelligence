@@ -67,6 +67,7 @@ test("every real first-level route still has its own directory", () => {
     "sign-in",
     "similar",
     "status",
+    "verify-email",
   ]) {
     assert.ok(statSync(path.join(LANG, route)).isDirectory(), `${route} is missing`);
   }

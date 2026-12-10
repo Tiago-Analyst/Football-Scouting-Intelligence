@@ -29,6 +29,7 @@ from app.services.auth_service import (
     WeakPassword,
     authenticate,
     change_password,
+    claim_email_send,
     clear_failed_logins,
     create_session,
     delete_account,
@@ -40,7 +41,6 @@ from app.services.auth_service import (
     purge_expired_sessions,
     purge_login_attempts,
     record_failed_login,
-    record_registration,
     register_user,
     resolve_session,
     revoke_all_sessions,
@@ -48,6 +48,7 @@ from app.services.auth_service import (
     validate_password,
     verify_password,
 )
+from tests.conftest import sign_up
 
 pytestmark = pytest.mark.integration
 
@@ -555,10 +556,10 @@ class TestTheGuessThrottle:
         "activity",
         [
             lambda db, other: record_failed_login(db, other),
-            lambda db, other: record_registration(db, other),
+            lambda db, other: claim_email_send(db, other, None),
             lambda db, other: clear_failed_logins(db, other),
         ],
-        ids=["failed-sign-in", "registration", "successful-sign-in"],
+        ids=["failed-sign-in", "email-request", "successful-sign-in"],
     )
     def test_any_sign_in_activity_removes_old_rows_and_keeps_recent_ones(
         self, db_session: Session, activity: Callable[[Session, str], object]
@@ -583,47 +584,22 @@ class TestAuthEndpoints:
 
         return f"user-{secrets.token_hex(6)}@example.test"
 
-    def test_register_signs_the_user_in(self, api: TestClient) -> None:
-        email = self._email()
-        response = api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
-        assert response.status_code == 201
-        assert response.json()["email"] == email
-        assert api.get("/api/v1/auth/me").status_code == 200
-
     def test_the_session_cookie_is_httponly(self, api: TestClient) -> None:
         """Unreadable from JavaScript, so an XSS bug cannot steal a session."""
-        response = api.post(
-            "/api/v1/auth/register", json={"email": self._email(), "password": PASSWORD}
-        )
+        response = sign_up(api, self._email(), PASSWORD)
         cookie = response.headers.get("set-cookie", "")
         assert "httponly" in cookie.lower()
         assert "samesite=lax" in cookie.lower()
 
     def test_a_response_never_contains_the_password_or_its_hash(self, api: TestClient) -> None:
-        response = api.post(
-            "/api/v1/auth/register", json={"email": self._email(), "password": PASSWORD}
-        )
+        response = sign_up(api, self._email(), PASSWORD)
         assert PASSWORD not in response.text
         assert "argon2" not in response.text
         assert "password_hash" not in response.text
 
-    def test_a_duplicate_registration_is_a_conflict(self, api: TestClient) -> None:
-        email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
-        second = api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
-        assert second.status_code == 409
-
-    def test_a_short_password_is_rejected_before_reaching_the_service(
-        self, api: TestClient
-    ) -> None:
-        response = api.post(
-            "/api/v1/auth/register", json={"email": self._email(), "password": "abc"}
-        )
-        assert response.status_code == 422
-
     def test_login_and_logout(self, api: TestClient) -> None:
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
         api.post("/api/v1/auth/logout")
         assert api.get("/api/v1/auth/me").status_code == 401
 
@@ -635,7 +611,7 @@ class TestAuthEndpoints:
 
     def test_a_bad_login_is_a_401_with_a_generic_message(self, api: TestClient) -> None:
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
         api.post("/api/v1/auth/logout")
 
         wrong = api.post("/api/v1/auth/login", json={"email": email, "password": "nope nope nope"})
@@ -657,7 +633,7 @@ class TestAuthEndpoints:
         `Retry-After` leaves an ordinary client with nothing to wait for.
         """
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
         api.post("/api/v1/auth/logout")
 
         wrong = {"email": email, "password": "not the right password"}
@@ -682,7 +658,7 @@ class TestAuthEndpoints:
         capped at two minutes and cleared by any success.
         """
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
         api.post("/api/v1/auth/logout")
 
         wrong = {"email": email, "password": "not the right password"}
@@ -702,7 +678,7 @@ class TestAuthEndpoints:
         """
         wrong = "not the right password"
         registered = self._email()
-        api.post("/api/v1/auth/register", json={"email": registered, "password": PASSWORD})
+        sign_up(api, registered, PASSWORD)
         api.post("/api/v1/auth/logout")
         stranger = self._email()
 
@@ -726,7 +702,7 @@ class TestAuthEndpoints:
         into the denial of service the ceiling exists to avoid.
         """
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
         api.post("/api/v1/auth/logout")
 
         wrong = {"email": email, "password": "not the right password"}
@@ -749,7 +725,7 @@ class TestAuthEndpoints:
         """Only consecutive failures accumulate, so a forgetful morning does
         not become a wait in the afternoon."""
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
         api.post("/api/v1/auth/logout")
 
         wrong = {"email": email, "password": "not the right password"}
@@ -772,7 +748,7 @@ class TestAuthEndpoints:
         not enough to erase it: a stolen cookie is recoverable and this is
         not."""
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
 
         refused = api.request(
             "DELETE", "/api/v1/auth/me", json={"password": "not the right password"}
@@ -784,7 +760,7 @@ class TestAuthEndpoints:
 
     def test_deleting_the_account_ends_it_everywhere(self, api: TestClient) -> None:
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
 
         gone = api.request("DELETE", "/api/v1/auth/me", json={"password": PASSWORD})
         assert gone.status_code == 204
@@ -804,7 +780,7 @@ class TestAuthEndpoints:
         account is still there afterwards.
         """
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
 
         wrong = {"password": "not the right password"}
         for _ in range(FREE_LOGIN_ATTEMPTS + 1):
@@ -825,7 +801,7 @@ class TestAuthEndpoints:
         """A link, a crawler or a prefetch must not be able to destroy an
         account. DELETE is the only verb that answers."""
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
 
         assert api.post("/api/v1/auth/me", json={"password": PASSWORD}).status_code == 405
         # GET /me is the profile read, which must still work and erase nothing.
@@ -861,7 +837,7 @@ class TestAuthEndpoints:
         ends a session is one line here and cannot quietly skip the header.
         """
         email = self._email()
-        api.post("/api/v1/auth/register", json={"email": email, "password": PASSWORD})
+        sign_up(api, email, PASSWORD)
 
         response = api.request(method, path, json=body)
         assert response.status_code == 204, response.text

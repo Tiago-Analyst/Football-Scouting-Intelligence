@@ -833,6 +833,7 @@ export interface AuthUser {
   display_name: string | null;
   created_at: string;
   last_login_at: string | null;
+  email_verified: boolean;
 }
 
 // ---------------------------------------------------------------------------

@@ -14,6 +14,15 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
+from app.services.email_service import EmailService, build_email_service
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 SessionDep = Annotated[Session, Depends(get_db)]
+
+
+def get_email_service(settings: SettingsDep) -> EmailService | None:
+    """None when no email can be sent. Tests replace this with a fake provider."""
+    return build_email_service(settings)
+
+
+EmailDep = Annotated[EmailService | None, Depends(get_email_service)]

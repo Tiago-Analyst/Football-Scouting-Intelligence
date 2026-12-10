@@ -8,15 +8,31 @@
  */
 import "server-only";
 
+import { redirect } from "next/navigation";
+
+import { getLocale } from "@/i18n/dictionaries";
+import { localePath } from "@/i18n/routing";
 import { ApiError, apiFetch } from "@/lib/api";
 import { sessionHeader } from "@/lib/auth";
 import type { ComparisonResponse, Shortlist, ShortlistDetail } from "@/types/api";
+
+/** An account that must confirm its address is sent where it can. */
+async function sendToVerification(error: unknown): Promise<void> {
+  if (error instanceof ApiError && error.code === "auth_email_unverified") {
+    redirect(localePath(await getLocale(), "/account?verification=required"));
+  }
+}
 
 /** Every shortlist the signed-in user owns. Empty when nobody is signed in. */
 export async function getShortlists(): Promise<Shortlist[]> {
   const cookie = await sessionHeader();
   if (!cookie) return [];
-  return apiFetch<Shortlist[]>("/api/v1/shortlists", { cookie });
+  try {
+    return await apiFetch<Shortlist[]>("/api/v1/shortlists", { cookie });
+  } catch (error) {
+    await sendToVerification(error);
+    throw error;
+  }
 }
 
 /** One shortlist, or null when it does not exist or is not yours. */
@@ -27,6 +43,7 @@ export async function getShortlist(id: number): Promise<ShortlistDetail | null> 
   try {
     return await apiFetch<ShortlistDetail>(`/api/v1/shortlists/${id}`, { cookie });
   } catch (error) {
+    await sendToVerification(error);
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }

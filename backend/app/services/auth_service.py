@@ -30,11 +30,11 @@ from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
-from app.models.accounts import LoginAttempt, UserAccount, UserSession
+from app.models.accounts import AuthToken, LoginAttempt, UserAccount, UserSession
 
 log = get_logger(__name__)
 
@@ -94,11 +94,16 @@ LOGIN_BACKOFF_SECONDS = (5, 15, 60, 120)
 #: not meet it. The same waits apply, and the same two-minute ceiling.
 FREE_CALLER_ATTEMPTS = 20
 
-#: Accounts ONE caller may create in `FAILED_LOGIN_WINDOW` before the next is
-#: refused. Registration is the one endpoint that always costs an Argon2 hash,
-#: on a one-CPU service, so unlike sign-in it is capped rather than slowed.
-#: Ten, because an address can be a classroom or an office signing up together.
-REGISTRATIONS_PER_CALLER = 10
+#: Emails the application can be made to send, all within `FAILED_LOGIN_WINDOW`
+#: because that is as long as the counts are kept. Per address stops one inbox
+#: being flooded; per caller, one visitor working through a list; overall, the
+#: sending reputation and quota whatever the source.
+EMAIL_RESEND_COOLDOWN = timedelta(seconds=60)
+EMAILS_PER_ADDRESS = 3
+EMAILS_PER_CALLER = 5
+EMAILS_OVERALL = 30
+#: Arbitrary, but nothing else in the application may use it.
+EMAIL_SEND_LOCK = 4_815_162_342
 
 
 class AuthError(Exception):
@@ -328,44 +333,52 @@ def record_failed_caller(session: Session, caller_key: str) -> None:
     session.flush()
 
 
-def _registration_key(caller_key: str) -> str:
-    """The caller's registrations are kept apart from its failed sign-ins.
+def _email_key(scope: str, value: str) -> str:
+    """Email requests share the table with sign-in failures, under other keys."""
+    return hashlib.sha256(f"email:{scope}:{value}".encode()).hexdigest()
 
-    Same table, different key: hashed again so it fits the 64-character column
-    and can never equal a sign-in key.
+
+def claim_email_send(session: Session, email: str, caller_key: str | None) -> int:
+    """Count one request for an email, or say how long to wait. 0 means go.
+
+    Counted whether or not anything is sent, so the answer depends only on how
+    often the address was asked about and never on whether it has an account.
+
+    The advisory lock makes check-and-record one step: without it a burst of
+    simultaneous requests would all read the same empty count. Held until the
+    caller commits.
     """
-    return hashlib.sha256(f"register:{caller_key}".encode()).hexdigest()
-
-
-def registration_retry_after(session: Session, caller_key: str) -> int:
-    """Seconds until this CALLER may create another account, 0 if it may now.
-
-    A hard cap, not a growing wait: hashing a password is the cost being
-    rationed, and it is paid on every success. Only successes are recorded
-    (`record_registration`), because a refusal for a taken address or a weak
-    password is cheap and happens before any hashing.
-    """
-    since = datetime.now(UTC) - FAILED_LOGIN_WINDOW
-    times = session.scalars(
-        select(LoginAttempt.occurred_at)
-        .where(LoginAttempt.email_hash == _registration_key(caller_key))
-        .where(LoginAttempt.occurred_at > since)
-        .order_by(LoginAttempt.occurred_at.desc())
-    ).all()
-    if len(times) < REGISTRATIONS_PER_CALLER:
-        return 0
-    # Free again once the oldest of the counted ones leaves the window.
-    free_at = times[REGISTRATIONS_PER_CALLER - 1] + FAILED_LOGIN_WINDOW
-    return max(1, -(-int((free_at - datetime.now(UTC)).total_seconds() * 1000) // 1000))
-
-
-def record_registration(session: Session, caller_key: str) -> None:
-    """Count one account created by a caller."""
+    session.execute(select(func.pg_advisory_xact_lock(EMAIL_SEND_LOCK)))
     purge_login_attempts(session)
-    session.add(
-        LoginAttempt(email_hash=_registration_key(caller_key), occurred_at=datetime.now(UTC))
-    )
+    now = datetime.now(UTC)
+    address_key = _email_key("address", normalise_email(email))
+    limits = [
+        (address_key, 1, EMAIL_RESEND_COOLDOWN),
+        (address_key, EMAILS_PER_ADDRESS, FAILED_LOGIN_WINDOW),
+        (_email_key("all", ""), EMAILS_OVERALL, FAILED_LOGIN_WINDOW),
+    ]
+    if caller_key:
+        limits.append((_email_key("caller", caller_key), EMAILS_PER_CALLER, FAILED_LOGIN_WINDOW))
+
+    wait = 0.0
+    for key, allowed, window in limits:
+        times = session.scalars(
+            select(LoginAttempt.occurred_at)
+            .where(LoginAttempt.email_hash == key)
+            .where(LoginAttempt.occurred_at > now - window)
+            .order_by(LoginAttempt.occurred_at.desc())
+            .limit(allowed)
+        ).all()
+        if len(times) >= allowed:
+            # Free again once the oldest of the counted ones leaves the window.
+            wait = max(wait, (times[-1] + window - now).total_seconds())
+    if wait > 0:
+        return int(wait) + 1
+
+    for key in {key for key, _, _ in limits}:
+        session.add(LoginAttempt(email_hash=key, occurred_at=now))
     session.flush()
+    return 0
 
 
 def login_retry_after(session: Session, email: str) -> int:
@@ -485,6 +498,8 @@ def delete_account(session: Session, user: UserAccount, *, password: str) -> Non
     # has no foreign key to cascade through. Leaving the rows would start a
     # fresh registration at the same address inside somebody else's wait.
     clear_failed_logins(session, user.email)
+    # Likewise a registration link is tied to the address alone.
+    session.execute(delete(AuthToken).where(AuthToken.email == user.email))
     session.delete(user)
     session.flush()
     # The id, and nothing else. A log line naming the address would outlive the

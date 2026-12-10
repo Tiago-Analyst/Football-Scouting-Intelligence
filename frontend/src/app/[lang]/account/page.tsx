@@ -4,12 +4,14 @@ import { redirect } from "next/navigation";
 import {
   changePasswordAction,
   deleteAccountAction,
+  requestVerificationAction,
   signOutEverywhereAction,
 } from "@/app/actions/auth";
 import { AuthForm, PasswordField } from "@/components/auth/AuthForm";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/States";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { formatters } from "@/i18n/format";
 import { localePath } from "@/i18n/routing";
@@ -20,13 +22,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.auth.account.metaTitle, description: t.auth.account.metaDescription };
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ verified?: string; verification?: string }>;
+}) {
   const t = await getDictionary();
   const f = await formatters();
   const a = t.auth.account;
   const copy = { ...t.auth.form, errors: t.auth.errors };
   const user = await getCurrentUser();
-  if (!user) redirect(localePath(await getLocale(), "/sign-in?next=/account"));
+  const locale = await getLocale();
+  if (!user) redirect(localePath(locale, "/sign-in?next=/account"));
+  const { verified, verification } = await searchParams;
 
   return (
     <div className="space-y-8">
@@ -35,6 +43,22 @@ export default async function AccountPage() {
         title={user.display_name ?? user.email}
         description={a.description}
       />
+
+      {verified && user.email_verified ? (
+        <Callout tone="note" title={a.verifiedNotice}>
+          {a.verifiedBody}
+        </Callout>
+      ) : null}
+      {verification === "sent" && !user.email_verified ? (
+        <Callout tone="note" title={a.sentTitle}>
+          {a.sentNotice}
+        </Callout>
+      ) : null}
+      {verification === "required" && !user.email_verified ? (
+        <Callout tone="warning" title={a.requiredTitle}>
+          {a.requiredNotice}
+        </Callout>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -46,6 +70,8 @@ export default async function AccountPage() {
               <dt className="text-muted">{a.email}</dt>
               {/* Wraps: truncated, a phone showed only part of the address. */}
               <dd className="min-w-0 break-all">{user.email}</dd>
+              <dt className="text-muted">{a.verification}</dt>
+              <dd>{user.email_verified ? a.verified : a.unverified}</dd>
               <dt className="text-muted">{a.displayName}</dt>
               <dd>
                 {user.display_name ?? <span className="text-subtle">{a.displayNameUnset}</span>}
@@ -61,6 +87,14 @@ export default async function AccountPage() {
                 )}
               </dd>
             </dl>
+            {user.email_verified ? null : (
+              <div className="mt-4 space-y-3 border-t border-border pt-4">
+                <p className="text-sm text-muted">{a.verifyBody}</p>
+                <AuthForm action={requestVerificationAction} submitLabel={a.verifySubmit} copy={copy}>
+                  <input type="hidden" name="locale" value={locale} />
+                </AuthForm>
+              </div>
+            )}
           </CardBody>
         </Card>
 

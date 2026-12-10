@@ -35,9 +35,7 @@ from app.services.auth_service import (
     MIN_PASSWORD_LENGTH,
     SESSION_LIFETIME,
     AuthError,
-    EmailAlreadyRegistered,
     InvalidCredentials,
-    InvalidEmail,
     WeakPassword,
     authenticate,
     caller_retry_after,
@@ -49,9 +47,6 @@ from app.services.auth_service import (
     login_retry_after,
     record_failed_caller,
     record_failed_login,
-    record_registration,
-    register_user,
-    registration_retry_after,
     resolve_session,
     revoke_all_sessions,
     revoke_session,
@@ -62,12 +57,6 @@ log = get_logger(__name__)
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 SESSION_COOKIE = "fri_session"
-
-
-class RegisterRequest(BaseModel):
-    email: str = Field(max_length=320)
-    password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)
-    display_name: str | None = Field(default=None, max_length=120)
 
 
 class LoginRequest(BaseModel):
@@ -98,6 +87,7 @@ class UserOut(BaseModel):
     display_name: str | None
     created_at: datetime
     last_login_at: datetime | None
+    email_verified: bool
 
 
 def to_user(user: UserAccount) -> UserOut:
@@ -107,6 +97,7 @@ def to_user(user: UserAccount) -> UserOut:
         display_name=user.display_name,
         created_at=user.created_at,
         last_login_at=user.last_login_at,
+        email_verified=user.email_verified_at is not None,
     )
 
 
@@ -200,82 +191,30 @@ def _refused(exc: AuthError, status_code: int) -> AuthFailureError:
 
 
 CurrentUser = Annotated[UserAccount, Depends(get_current_user)]
+
+
+def get_verified_user(user: CurrentUser, settings: SettingsDep) -> UserAccount:
+    """For private features: signed in, and the address proven if required.
+
+    Only an account older than email verification can be unproven, so this
+    bites once `REQUIRE_VERIFIED_EMAIL` is switched on and not before.
+    """
+    if settings.require_verified_email and user.email_verified_at is None:
+        raise AuthFailureError(
+            "Confirm your email address to continue.",
+            code="auth_email_unverified",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+    return user
+
+
+VerifiedUser = Annotated[UserAccount, Depends(get_verified_user)]
 OptionalUser = Annotated[UserAccount | None, Depends(get_optional_user)]
 
 
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-
-
-class RegistrationStatus(BaseModel):
-    open: bool
-
-
-@router.get("/registration", response_model=RegistrationStatus)
-def registration_status(settings: SettingsDep) -> RegistrationStatus:
-    """Whether the form should be offered. The refusal below is the control."""
-    return RegistrationStatus(open=settings.registration_open)
-
-
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(
-    request: RegisterRequest,
-    http_request: Request,
-    response: Response,
-    db: SessionDep,
-    settings: SettingsDep,
-) -> UserOut:
-    """Create an account and sign in.
-
-    Capped per visitor, checked before anything is hashed: every account made
-    costs an Argon2 hash on a one-CPU service, and the 120-a-minute limit is one
-    bucket for the whole frontend, so a flood of registrations would otherwise
-    also starve ordinary page renders. Without `CALLER_TOKEN` there is no visitor
-    to count and this does nothing, exactly as the sign-in count by caller.
-    """
-    if not settings.registration_open:
-        raise AuthFailureError(
-            "Registration is closed.",
-            code="auth_registration_closed",
-            status_code=status.HTTP_403_FORBIDDEN,
-        )
-
-    caller_key = _trusted_caller_key(http_request, settings)
-    retry_after = registration_retry_after(db, caller_key) if caller_key else 0
-    if retry_after:
-        log.warning("registration_throttled", retry_after=retry_after)
-        raise AuthFailureError(
-            "Too many accounts created from here. Try again later.",
-            code="auth_too_many_registrations",
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            details={"retry_after": retry_after},
-            headers={"Retry-After": str(retry_after)},
-        )
-
-    try:
-        user = register_user(
-            db,
-            email=request.email,
-            password=request.password,
-            display_name=request.display_name,
-        )
-    except EmailAlreadyRegistered as exc:
-        # Registration cannot avoid revealing that an address is taken - the
-        # account has to be refused - so the message is at least honest. The
-        # sign-in path, where enumeration actually matters, gives nothing away.
-        raise _refused(exc, status.HTTP_409_CONFLICT) from exc
-    except (WeakPassword, InvalidEmail) as exc:
-        raise _refused(exc, 422) from exc
-    except AuthError as exc:  # pragma: no cover - defensive
-        raise _refused(exc, 400) from exc
-
-    if caller_key:
-        record_registration(db, caller_key)
-    issued = create_session(db, user)
-    db.commit()
-    set_session_cookie(response, issued.token, settings)
-    return to_user(user)
 
 
 def _trusted_caller_key(http_request: Request, settings: Settings) -> str | None:
