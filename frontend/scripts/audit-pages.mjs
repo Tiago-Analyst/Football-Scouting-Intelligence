@@ -46,6 +46,8 @@ const ROUTES = [
   "/register/check-email",
   "/register/complete",
   "/verify-email",
+  "/forgot-password",
+  "/reset-password",
 ];
 
 const FAIL = "fail";

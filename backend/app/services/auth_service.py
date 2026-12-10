@@ -453,8 +453,32 @@ def change_password(
     # Every other session is ended: a password change is the action someone
     # takes when they think a session is not theirs.
     revoke_all_sessions(session, user.user_id)
+    invalidate_reset_links(session, user.email)
     session.flush()
     log.info("password_changed", user_id=user.user_id)
+
+
+def invalidate_reset_links(session: Session, email: str) -> None:
+    """A changed password ends the reset links asked for under the old one."""
+    session.execute(
+        delete(AuthToken).where(
+            AuthToken.email == email,
+            AuthToken.purpose == "password_reset",
+            AuthToken.consumed_at.is_(None),
+        )
+    )
+
+
+def set_new_password(session: Session, user: UserAccount, password: str) -> None:
+    """After a reset: new hash, every session ended, nothing left to replay."""
+    validate_password(password)
+    user.password_hash = hash_password(password)
+    revoke_all_sessions(session, user.user_id)
+    invalidate_reset_links(session, user.email)
+    # A wait earned by guessing the old password must not hold out its owner.
+    clear_failed_logins(session, user.email)
+    session.flush()
+    log.info("password_reset", user_id=user.user_id)
 
 
 def delete_account(session: Session, user: UserAccount, *, password: str) -> None:

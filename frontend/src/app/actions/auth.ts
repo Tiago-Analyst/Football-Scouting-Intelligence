@@ -134,17 +134,74 @@ export async function startRegistrationAction(
 
 export type LinkState = "valid" | "expired" | "used" | "invalid" | "unknown";
 
-/** What a registration link would do, without using it up. */
-export async function checkRegistrationLinkAction(token: string): Promise<LinkState> {
+async function linkState(path: string, token: string): Promise<LinkState> {
   try {
-    const { data } = await apiFetchWithHeaders<{ state: LinkState }>(
-      "/api/v1/auth/register/check",
-      { method: "POST", body: { token } },
-    );
+    const { data } = await apiFetchWithHeaders<{ state: LinkState }>(path, {
+      method: "POST",
+      body: { token },
+    });
     return data.state;
   } catch {
     return "unknown";
   }
+}
+
+/** What a registration link would do, without using it up. */
+export async function checkRegistrationLinkAction(token: string): Promise<LinkState> {
+  return linkState("/api/v1/auth/register/check", token);
+}
+
+/** The same for a password reset link. */
+export async function checkResetLinkAction(token: string): Promise<LinkState> {
+  return linkState("/api/v1/auth/password/check", token);
+}
+
+/** Ask for a reset link. The answer is the same whoever the address belongs to. */
+export async function forgotPasswordAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const email = field(data, "email").trim();
+  if (!email) {
+    return { error: "Enter your email address.", errorCode: "auth_missing_email" };
+  }
+  const locale = await formLocale(data);
+
+  try {
+    await apiFetchWithHeaders("/api/v1/auth/password/forgot", {
+      method: "POST",
+      body: { email, locale },
+      headers: callerHeaders(await headers()),
+    });
+  } catch (error) {
+    return refusal(error);
+  }
+
+  redirect(localePath(locale, "/forgot-password?sent=1"));
+}
+
+export async function resetPasswordAction(
+  _previous: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const password = field(data, "password");
+  if (password !== field(data, "confirm_password")) {
+    return { error: "The two new passwords do not match.", errorCode: "auth_new_passwords_differ" };
+  }
+  const locale = await formLocale(data);
+
+  try {
+    await apiFetchWithHeaders("/api/v1/auth/password/reset", {
+      method: "POST",
+      body: { token: field(data, "token"), password, locale },
+    });
+  } catch (error) {
+    return refusal(error);
+  }
+
+  // Every session is gone on the server; this browser's cookie goes with them.
+  await clearSession();
+  redirect(localePath(locale, "/sign-in?reset=1"));
 }
 
 /** Step two: whoever holds the emailed link chooses the password. */

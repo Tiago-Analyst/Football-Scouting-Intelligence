@@ -6,7 +6,7 @@
   "eyebrow": "Privacy",
   "title": "Privacy notice",
   "description": "What this site keeps about you, why, and how to have it removed. Reading it needs no account.",
-  "updated": "Last updated 4 December 2026.",
+  "updated": "Last updated 9 December 2026.",
   "sections": [
     {
       "title": "Who is responsible",
@@ -24,6 +24,7 @@
     {
       "title": "If you create an account",
       "paragraphs": [
+        "Creating an account starts with your email address: the site sends a single-use link to it, and the account exists only once you open that link and choose a password. For that link, and for a password reset or confirmation link, the site keeps the address, a hash of the link (not the link) and when it expires. These are deleted about a day after they expire.",
         "To sign in, the site keeps your email address, an optional display name, and your password as a one-way hash (Argon2id). The password itself is never stored and nobody here can read it.",
         "Everything you save is stored with the account: shortlists, the players in them, and the status, notes, strengths and concerns you write. Nothing is shared with other accounts.",
         "While you are signed in, the server keeps a record of each session: when it started, when it was last used and when it expires, with a hash of the session token rather than the token. A session lasts up to fourteen days, or until you sign out.",
@@ -35,7 +36,8 @@
       "paragraphs": [
         "To slow down someone guessing passwords, a failed sign-in is recorded as a hash of the email address typed (not the address) together with the time. The address is hashed because most failures are typos or other people's addresses, and a list of those would be worth nothing and risk much.",
         "Where the site can see which visitor a request came from, it also keeps a keyed hash of that visitor's network address, so one visitor trying one password on many accounts, or creating many accounts, can be slowed down. The address itself is not stored.",
-        "These records are only looked at for the last fifteen minutes. Older ones are deleted automatically the next time anyone signs in, tries to or registers."
+        "Requests for an email are counted the same way, as hashes of the address asked about and of the visitor's network address, so nobody can be flooded with messages.",
+        "These records are only looked at for the last fifteen minutes. Older ones are deleted automatically, at least once an hour. Expired sessions are deleted fourteen days after they expire."
       ]
     },
     {
@@ -50,6 +52,7 @@
       "title": "Who handles the data",
       "paragraphs": [
         "Vercel serves the website from Frankfurt, Render runs the API from Frankfurt, and Neon hosts the PostgreSQL database. They process data on this project's behalf and only to run it. Data is not sold and is not used for anything but running the site.",
+        "Emails (confirming an address, resetting a password) are sent through Resend, which receives your address and the message in order to deliver it, and processes this data in the United States. The messages carry no tracking images.",
         "Football data shown on the site (players, clubs, statistics, market values) comes from FootyStats and Transfermarkt. It concerns public professional players, not site users. If you are named and want something corrected, use the contact above."
       ]
     },

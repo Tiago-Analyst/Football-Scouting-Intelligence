@@ -171,26 +171,32 @@ botnet) is many callers, and each stays under its own allowance. The
 the platform sets it to the connecting client - and was not independently
 verified; behind a different host those headers would be forgeable.
 
-### Registration is capped per visitor
+### Requests for an email are capped
 
-**Added 4 December 2026.** Creating an account always costs an Argon2 hash, on a
-one-CPU service, and the 120-a-minute bucket is shared with every page render, so
-a flood of registrations could also have starved ordinary readers.
-`/api/v1/auth/register` therefore refuses with **429 and a `Retry-After`** once
-one caller has created **10 accounts in 15 minutes** (`REGISTRATIONS_PER_CALLER`).
+Registration, password reset and address confirmation each start by sending an
+email, so that is what is rationed (`claim_email_send`), all in 15-minute
+windows:
 
-- **A cap, not a growing wait**: the cost being rationed is paid on every success.
-- **Only successful registrations are counted.** A taken address or a weak
-  password is refused before any hashing, so it is cheap and does not use up the
-  allowance.
-- **It needs the same `CALLER_TOKEN`** as the per-caller sign-in count: the
-  register server action forwards the visitor's address the same way. With the
-  secret unset, or no address, there is no caller to count and nothing is capped.
-  Whether `CALLER_TOKEN` is set in production was not verified when this was
-  written.
-- Kept in `login_attempt` under a separately hashed key, so it never mixes with a
-  caller's failed sign-ins. A botnet spread over many addresses is many callers
-  and is not covered.
+| Counted by | Allowed |
+|---|---|
+| address asked about | 1 per 60 seconds, and 3 per window |
+| visitor | 5 per window |
+| everybody together | 30 per window |
+
+- **Counted whether or not anything is sent**, so a refusal says nothing about
+  whether the address has an account.
+- **Checked and recorded under one advisory lock**, so a burst of simultaneous
+  requests cannot all pass.
+- **Production refuses a request without the trusted caller header** on
+  registration and reset, so calling the API directly does not skip the
+  per-visitor count. `CALLER_TOKEN` must be set for registration to open.
+- Kept in `login_attempt` under separately hashed keys.
+- The overall cap is also a way to deny others: whoever spends it delays
+  everyone's emails for up to 15 minutes. Signing in is unaffected. There is no
+  daily cap here; the provider's own quota is the limit on that.
+
+Creating the account costs one Argon2 hash and needs an unused emailed link, so
+it needs no cap of its own.
 
 ## Known limitations, stated rather than implied
 

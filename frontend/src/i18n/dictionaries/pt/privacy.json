@@ -6,7 +6,7 @@
   "eyebrow": "Privacidade",
   "title": "Aviso de privacidade",
   "description": "O que este site guarda sobre si, porquê e como pedir a remoção. Ler esta página não exige conta.",
-  "updated": "Última atualização: 4 de dezembro de 2026.",
+  "updated": "Última atualização a 9 de dezembro de 2026.",
   "sections": [
     {
       "title": "Quem é o responsável",
@@ -24,6 +24,7 @@
     {
       "title": "Se criar uma conta",
       "paragraphs": [
+        "A criação de uma conta começa pelo endereço de email: o site envia-lhe uma ligação de utilização única e a conta só passa a existir quando a abre e escolhe uma palavra-passe. Para essa ligação, e para uma ligação de redefinição ou de confirmação, o site guarda o endereço, um hash da ligação (não a ligação) e a data em que expira. Estes registos são apagados cerca de um dia depois de expirarem.",
         "Para iniciar sessão, o site guarda o seu email, um nome de apresentação opcional e a palavra-passe sob a forma de um hash irreversível (Argon2id). A palavra-passe em si nunca é guardada e ninguém aqui a consegue ler.",
         "Tudo o que guarda fica associado à conta: listas de candidatos, os jogadores que nelas estão e o estado, as notas, os pontos fortes e as reservas que escrever. Nada é partilhado com outras contas.",
         "Enquanto tem sessão iniciada, o servidor guarda um registo de cada sessão: quando começou, quando foi usada pela última vez e quando expira, com um hash do identificador da sessão em vez do identificador. Uma sessão dura até catorze dias, ou até terminar a sessão.",
@@ -35,7 +36,8 @@
       "paragraphs": [
         "Para travar quem tenta adivinhar palavras-passe, cada início de sessão falhado é registado como um hash do email escrito (e não o email), juntamente com a hora. O email é convertido em hash porque a maior parte das falhas são erros de escrita ou emails de outras pessoas, e uma lista dessas não serve para nada e arrisca muito.",
         "Quando o site consegue ver de que visitante vem um pedido, guarda também um hash com chave do endereço de rede desse visitante, para que quem tenta uma palavra-passe em muitas contas, ou cria muitas contas, possa ser travado. O endereço em si não é guardado.",
-        "Estes registos só são consultados quanto aos últimos quinze minutos. Os mais antigos são apagados automaticamente na próxima vez que alguém inicie sessão, tente iniciá-la ou se registe."
+        "Os pedidos de email são contados da mesma forma, como hashes do endereço indicado e do endereço de rede do visitante, para que ninguém possa ser inundado de mensagens.",
+        "Estes registos só são consultados nos últimos quinze minutos. Os mais antigos são apagados automaticamente, pelo menos uma vez por hora. As sessões expiradas são apagadas catorze dias depois de expirarem."
       ]
     },
     {
@@ -50,6 +52,7 @@
       "title": "Quem trata os dados",
       "paragraphs": [
         "A Vercel serve o site a partir de Frankfurt, a Render corre a API a partir de Frankfurt e a Neon aloja a base de dados PostgreSQL. Tratam dados em nome deste projeto e apenas para o fazer funcionar. Os dados não são vendidos nem usados para outro fim que não seja fazer o site funcionar.",
+        "Os emails (confirmação de endereço, redefinição de palavra-passe) são enviados através da Resend, que recebe o seu endereço e a mensagem para a poder entregar e trata estes dados nos Estados Unidos. As mensagens não levam imagens de rastreio.",
         "Os dados de futebol mostrados no site (jogadores, clubes, estatísticas, valores de mercado) vêm da FootyStats e do Transfermarkt. Dizem respeito a jogadores profissionais, não a utilizadores do site. Se estiver identificado e quiser corrigir algo, use o contacto acima."
       ]
     },

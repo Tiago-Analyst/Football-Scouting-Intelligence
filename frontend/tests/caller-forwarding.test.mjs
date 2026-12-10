@@ -44,7 +44,12 @@ test("every action the backend limits by visitor forwards the address", () => {
     const from = action.slice(action.indexOf(`export async function ${name}`) + 1);
     return from.slice(0, from.indexOf("export "));
   };
-  const limited = ["signInAction", "startRegistrationAction", "requestVerificationAction"];
+  const limited = [
+    "signInAction",
+    "startRegistrationAction",
+    "forgotPasswordAction",
+    "requestVerificationAction",
+  ];
   for (const name of limited) {
     assert.match(body(name), /callerHeaders\(await headers\(\)\)/, name);
   }

@@ -15,9 +15,9 @@ test("the token is read from the fragment, which no server receives", () => {
 
 test("opening a link spends nothing: only a form does", () => {
   // The one thing run on load is the check, which consumes nothing.
-  const effect = forms.slice(forms.indexOf("useEffect(() =>"), forms.indexOf("}, [token]);"));
-  assert.match(effect, /checkRegistrationLinkAction/);
-  assert.equal(/completeRegistrationAction|confirmVerificationAction/.test(effect), false);
+  const effect = forms.slice(forms.indexOf("useEffect(() =>"), forms.indexOf("}, [token, check]);"));
+  assert.match(effect, /check\(token\)/);
+  assert.equal(/complete|confirm|reset/i.test(effect), false);
 });
 
 test("an address is asked for alone, with no password beside it", () => {
