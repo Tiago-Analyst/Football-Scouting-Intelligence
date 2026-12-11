@@ -233,6 +233,24 @@ Remove-Item Env:\MIGRATION_DATABASE_URL
 The last line clears it from that shell only; the string stays in the shell's
 history, so treat the history as holding a credential.
 
+#### The order for a release that carries a migration
+
+1. **Migrate first**, as the owner, with the command above. Migrations are
+   additive, so the version still serving keeps working against the new schema.
+2. **Then deploy** (merge, or Manual Deploy → Deploy latest commit).
+
+The Render pre-deploy command (`python -m app.core.schema_check`) enforces the
+order. It does not migrate - `fri_app` cannot - it compares the database's
+revision with the code's newest one. If the database is behind, the deploy is
+cancelled with a message naming both revisions, and the version already
+serving keeps serving. Apply the migration, then deploy again. A database that
+is *ahead* of the code passes, so rolling back a deploy is not blocked.
+
+The data pipeline also runs `alembic upgrade head` with the owner's credential
+on every run, so a migration is eventually applied there too; but GitHub
+delivers those schedules irregularly (on 9 December none ran for fourteen
+hours), so do not wait for it when a release is ready.
+
 #### Why the direct endpoint
 
 Migrations connect to the **direct** endpoint, not the pooled one the service
