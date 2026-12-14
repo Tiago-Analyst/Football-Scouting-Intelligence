@@ -9,10 +9,11 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/routing";
 import { Callout } from "@/components/ui/States";
 import { getCurrentUser, registrationIsOpen } from "@/lib/auth";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.register.metaTitle, description: t.auth.register.metaDescription };
+  return { robots: NOINDEX, title: t.auth.register.metaTitle, description: t.auth.register.metaDescription };
 }
 
 export default async function RegisterPage() {

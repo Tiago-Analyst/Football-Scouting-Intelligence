@@ -4,10 +4,11 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { getDictionary } from "@/i18n/dictionaries";
 import { withProduct } from "@/lib/product";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.privacy.meta.title, description: t.privacy.meta.description };
+  return pageMetadata("/privacy", { title: t.privacy.meta.title, description: t.privacy.meta.description });
 }
 
 /**

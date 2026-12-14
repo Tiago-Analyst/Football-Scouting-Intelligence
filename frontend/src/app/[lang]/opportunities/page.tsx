@@ -21,10 +21,11 @@ import { Pagination } from "@/components/ui/Pagination";
 import { SeasonMaturityNote } from "@/components/ui/SeasonMaturityNote";
 import { SearchFailed } from "@/components/ui/SearchFailed";
 import { getCompetitions, getOpportunities, isSearchFailure } from "@/lib/players";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.opportunities.meta.title, description: t.opportunities.meta.description };
+  return pageMetadata("/opportunities", { title: t.opportunities.meta.title, description: t.opportunities.meta.description });
 }
 
 /** Ten cards is about two phone screens; thirty was fourteen and a half. */

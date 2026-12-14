@@ -6,10 +6,11 @@ import { AppLink as Link } from "@/components/ui/AppLink";
 import { Card, CardBody, CardFooter } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/States";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.forgot.metaTitle };
+  return { robots: NOINDEX, title: t.auth.forgot.metaTitle };
 }
 
 export default async function ForgotPasswordPage({

@@ -38,6 +38,7 @@ import { nationalityName } from "@/lib/nationality";
 import { canPrerenderEverything, getPlayerProfile, searchPlayers } from "@/lib/players";
 import { fitIsBelowMedian } from "@/lib/roleFit";
 import type { Score } from "@/types/api";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
  * Every profile, built once at deploy rather than per visit.
@@ -111,7 +112,9 @@ export async function generateMetadata(props: PageProps<"/[lang]/players/[slug]"
   // The same request the page makes, so the fetch cache serves both from one
   // round trip rather than doubling the work of rendering every profile.
   const profile = await getPlayerProfile(slug);
-  return { title: profile ? profile.player.name : "Player" };
+  // An unknown id has no address to declare: the page below answers 404.
+  if (!profile) return {};
+  return pageMetadata(`/players/${slug}`, { title: profile.player.name });
 }
 
 export default async function PlayerProfilePage(props: PageProps<"/[lang]/players/[slug]">) {

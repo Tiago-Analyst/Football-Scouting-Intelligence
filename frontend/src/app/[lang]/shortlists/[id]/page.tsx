@@ -21,10 +21,11 @@ import { MAX_COMPARE } from "@/lib/limits";
 import { getShortlistStatuses } from "@/lib/players";
 import { getComparison, getShortlist } from "@/lib/shortlists";
 import type { ShortlistStatus } from "@/types/api";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.shortlists.meta.detailTitle };
+  return { robots: NOINDEX, title: t.shortlists.meta.detailTitle };
 }
 
 export default async function ShortlistPage({

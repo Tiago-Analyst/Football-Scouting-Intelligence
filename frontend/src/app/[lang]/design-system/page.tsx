@@ -17,8 +17,9 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { formatters } from "@/i18n/format";
 import { Table, TableWrap, TBody, TD, TH, THead, TR } from "@/components/ui/Table";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { NOINDEX } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Design system" };
+export const metadata: Metadata = { title: "Design system", robots: NOINDEX };
 
 /**
  * Component gallery.

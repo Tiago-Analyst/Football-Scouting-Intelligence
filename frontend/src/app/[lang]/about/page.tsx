@@ -9,10 +9,11 @@ import { Callout } from "@/components/ui/States";
 import { getDictionary } from "@/i18n/dictionaries";
 import { withProduct } from "@/lib/product";
 import { getMeta } from "@/lib/system";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.about.meta.title, description: t.about.meta.description };
+  return pageMetadata("/about", { title: t.about.meta.title, description: t.about.meta.description });
 }
 
 export default async function AboutPage() {

@@ -8,10 +8,11 @@ import { Card, CardBody, CardFooter } from "@/components/ui/Card";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.signIn.metaTitle, description: t.auth.signIn.metaDescription };
+  return { robots: NOINDEX, title: t.auth.signIn.metaTitle, description: t.auth.signIn.metaDescription };
 }
 
 export default async function SignInPage({

@@ -22,10 +22,11 @@ import { SearchFailed } from "@/components/ui/SearchFailed";
 import { SampleSizeBadge } from "@/components/ui/SampleSizeBadge";
 import { getCompetitions, isSearchFailure, runReplacementSearch, searchPlayers } from "@/lib/players";
 import { CompetitionCoverageNote } from "@/components/ui/CompetitionCoverageNote";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.replacements.meta.title, description: t.replacements.meta.description };
+  return pageMetadata("/replacements", { title: t.replacements.meta.title, description: t.replacements.meta.description });
 }
 
 function first(value: string | string[] | undefined): string | undefined {

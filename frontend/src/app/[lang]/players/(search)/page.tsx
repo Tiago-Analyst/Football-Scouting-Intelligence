@@ -33,10 +33,11 @@ import {
   SeasonMaturityNote,
   SelectedCompetitionMaturity,
 } from "@/components/ui/SeasonMaturityNote";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.players.meta.title, description: t.players.meta.description };
+  return pageMetadata("/players", { title: t.players.meta.title, description: t.players.meta.description });
 }
 
 const POSITION_GROUPS = ["GK", "CB", "FB_WB", "DM", "CM", "AM", "WINGER", "FORWARD"] as const;

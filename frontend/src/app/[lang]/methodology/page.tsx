@@ -11,10 +11,11 @@ import { formatters } from "@/i18n/format";
 import { getCompetitions } from "@/lib/players";
 import { seasonSpread } from "@/lib/seasonSpread";
 import { getMeta } from "@/lib/system";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.methodology.meta.title, description: t.methodology.meta.description };
+  return pageMetadata("/methodology", { title: t.methodology.meta.title, description: t.methodology.meta.description });
 }
 
 /**

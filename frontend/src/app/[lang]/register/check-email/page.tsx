@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/ui/AppLink";
 import { Card, CardBody, CardFooter } from "@/components/ui/Card";
 import { getDictionary } from "@/i18n/dictionaries";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.checkEmail.metaTitle };
+  return { robots: NOINDEX, title: t.auth.checkEmail.metaTitle };
 }
 
 /** The same page whatever the address, which is the point of it. */

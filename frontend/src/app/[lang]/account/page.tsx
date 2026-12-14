@@ -16,10 +16,11 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { formatters } from "@/i18n/format";
 import { localePath } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.account.metaTitle, description: t.auth.account.metaDescription };
+  return { robots: NOINDEX, title: t.auth.account.metaTitle, description: t.auth.account.metaDescription };
 }
 
 export default async function AccountPage({

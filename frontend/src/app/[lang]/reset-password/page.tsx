@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 
 import { ResetPassword } from "@/components/auth/EmailLinkForms";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.reset.metaTitle };
+  return { robots: NOINDEX, title: t.auth.reset.metaTitle };
 }
 
 export default async function ResetPasswordPage() {
