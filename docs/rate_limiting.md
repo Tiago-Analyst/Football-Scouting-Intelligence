@@ -217,3 +217,22 @@ it needs no cap of its own.
   after they expired, and sessions 14 days after they expired. Sign-in activity
   also purges old counts as it happens. The pass logs `auth_cleanup` with the
   number removed of each.
+
+## Closing the data routes
+
+The provider data may be shown on a site but not handed on, and this API is
+reachable directly. With `REQUIRE_CALLER_TOKEN=true` the player, recruitment,
+reference and data-quality routes answer only requests carrying `CALLER_TOKEN`,
+which the frontend's server sends on every call. `/health` and `/api/v1/meta`
+stay open. Shortlist and account routes are unchanged.
+
+To switch it on:
+
+1. Deploy, with the variable unset.
+2. Open a page of the site that is not cached, such as a new player search.
+3. Read `/api/v1/meta`. `frontend_seen: true` means both sides hold the same
+   secret. `false` means they do not: fix that first.
+4. Set `REQUIRE_CALLER_TOKEN=true` on Render.
+
+To undo, set it to `false`. A Vercel preview without `CALLER_TOKEN` will show no
+data once this is on. It does not stop someone scraping the site's own pages.

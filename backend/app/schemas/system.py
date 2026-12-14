@@ -140,6 +140,10 @@ class MetaResponse(BaseModel):
     #: other. False for everybody else, which tells them nothing they could not
     #: work out by making a request.
     build_access: bool = False
+    #: Whether a request with the right caller token has reached this process.
+    #: Says the frontend and this service hold the same secret, which has to be
+    #: true before `require_caller_token` is switched on.
+    frontend_seen: bool = False
 
 
 class ReloadAnalyticsResponse(BaseModel):

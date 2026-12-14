@@ -199,3 +199,9 @@ services:
       # ignored and sign-in is limited per account only.
       - key: CALLER_TOKEN
         sync: false
+
+      # `true` closes the data routes to everything but the frontend. Set it
+      # only after /api/v1/meta reports `frontend_seen: true`; unset or `false`
+      # leaves them public.
+      - key: REQUIRE_CALLER_TOKEN
+        sync: false
