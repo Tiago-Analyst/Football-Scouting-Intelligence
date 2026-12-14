@@ -105,6 +105,8 @@ export interface MetaResponse {
   data_freshness: SourcePublication[];
   /** Whether the caller's build token was accepted. False for everyone else. */
   build_access: boolean;
+  /** Whether the backend has seen the right caller token since it started. */
+  frontend_seen: boolean;
 }
 
 /** Error envelope shared by every backend failure response. */

@@ -66,7 +66,7 @@ test("no server secret reaches the client bundle", (t) => {
     // Both secrets, and both header names. Neither is a NEXT_PUBLIC_ variable
     // and neither is read in a client component, but the property worth
     // asserting is the outcome rather than the intent.
-    for (const secret of ["BUILD_TOKEN", BUILD_TOKEN_HEADER, "INTERNAL_TOKEN", "x-internal-token"]) {
+    for (const secret of ["BUILD_TOKEN", BUILD_TOKEN_HEADER, "INTERNAL_TOKEN", "x-internal-token", "CALLER_TOKEN", "x-caller-token"]) {
       if (text.includes(secret)) offenders.push(`${file}: ${secret}`);
     }
   }

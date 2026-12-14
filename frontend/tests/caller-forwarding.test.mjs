@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { callerAddress, callerHeaders } from "../src/lib/caller.ts";
+import { callerAddress, callerHeaders, serviceHeaders } from "../src/lib/caller.ts";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const lookup = (values) => ({
@@ -26,6 +26,12 @@ test("with the secret set, the address and the secret are both sent", () => {
 test("without the secret, nothing is sent", () => {
   assert.deepEqual(callerHeaders(lookup({ "x-real-ip": "203.0.113.9" }), {}), {});
   assert.deepEqual(callerHeaders(lookup({ "x-real-ip": "203.0.113.9" }), { CALLER_TOKEN: "" }), {});
+});
+
+test("every backend call carries the secret, when there is one", () => {
+  assert.deepEqual(serviceHeaders({ CALLER_TOKEN: "s3cret" }), { "x-caller-token": "s3cret" });
+  assert.deepEqual(serviceHeaders({}), {});
+  assert.match(read("src/lib/api.ts"), /\.\.\.serviceHeaders\(\),/);
 });
 
 test("without an address, nothing is sent, even with the secret", () => {

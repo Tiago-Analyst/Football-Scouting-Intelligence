@@ -13,7 +13,7 @@ from functools import lru_cache
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app.core import paths
@@ -163,6 +163,11 @@ class Settings(BaseSettings):
     #: account only, as before.
     caller_token: str | None = None
 
+    #: Whether the data routes answer only the frontend, proven by
+    #: `caller_token`. Off by default so that deploying the code changes
+    #: nothing: switch it on once `/api/v1/meta` reports `frontend_seen`.
+    require_caller_token: bool = False
+
     #: Whether a stranger may create an account.
     #:
     #: Closed unless the environment says otherwise, so that a deployment that
@@ -233,6 +238,13 @@ class Settings(BaseSettings):
         if not parts.hostname or parts.username or parts.path or parts.query or parts.fragment:
             raise ValueError("APP_PUBLIC_URL must be an origin, with no path or query.")
         return value
+
+    @model_validator(mode="after")
+    def _caller_token_before_requiring_it(self) -> Settings:
+        """Refuse to start rather than refuse every reader."""
+        if self.require_caller_token and not self.caller_token:
+            raise ValueError("REQUIRE_CALLER_TOKEN needs CALLER_TOKEN to be set.")
+        return self
 
     @field_validator("cors_allow_origins", mode="before")
     @classmethod

@@ -13,6 +13,7 @@ import "server-only";
 
 import { ATTEMPT_TIMEOUT_MS, isNextBailout, isTransient, withRetries } from "@/lib/api-retry";
 import { buildTokenHeader, isBuildPhase } from "@/lib/build-access";
+import { serviceHeaders } from "@/lib/caller";
 import type { ApiErrorBody } from "@/types/api";
 
 /**
@@ -163,6 +164,7 @@ async function fetchOnce<T>(path: string, options: ApiFetchOptions): Promise<Api
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(options.cookie ? { Cookie: options.cookie } : {}),
         ...buildTokenHeader(options.buildAccess),
+        ...serviceHeaders(),
         ...(options.headers ?? {}),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

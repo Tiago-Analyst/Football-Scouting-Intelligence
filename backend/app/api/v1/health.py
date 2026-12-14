@@ -519,4 +519,5 @@ def meta(settings: SettingsDep, request: Request) -> MetaResponse:
         metric_census=_metric_census(),
         data_freshness=_data_freshness(),
         build_access=has_build_access(request, settings.build_token),
+        frontend_seen=getattr(request.app.state, "frontend_seen", False),
     )

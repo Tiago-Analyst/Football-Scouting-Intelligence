@@ -553,6 +553,7 @@ prompts for:
 | `BUILD_TOKEN` | any long random string; the same value goes to Vercel |
 | `INTERNAL_TOKEN` | a different long random string; also to Vercel and GitHub |
 | `CALLER_TOKEN` | a third long random string; also to Vercel. Unset, sign-in is limited per account only and registration cannot open (see `docs/email_setup.md`) |
+| `REQUIRE_CALLER_TOKEN` | leave unset at first; see "Closing the data routes" in `docs/rate_limiting.md` |
 
 `CORS_ALLOW_ORIGINS` is a chicken-and-egg: Vercel has to exist first to have an
 origin. Deploy the frontend, then come back and set it. A wildcard is not an

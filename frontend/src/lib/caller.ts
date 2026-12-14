@@ -32,6 +32,12 @@ export function callerAddress(incoming: Lookup): string | null {
   return first || null;
 }
 
+/** Proves a request comes from this server; sent on every backend call. */
+export function serviceHeaders(env: Env = process.env): Record<string, string> {
+  const token = env.CALLER_TOKEN;
+  return token ? { [CALLER_TOKEN_HEADER]: token } : {};
+}
+
 export function callerHeaders(
   incoming: Lookup,
   env: Env = process.env,
