@@ -15,6 +15,7 @@ import type { Metadata } from "next";
 import { ENABLED_LOCALES, LOCALE_TAG } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { localePath } from "@/i18n/routing";
+import { OG_SIZE } from "@/lib/og";
 import { SITE_URL } from "@/lib/site";
 
 /** For personal and account pages, which have no place in a search result. */
@@ -31,6 +32,21 @@ export async function pageMetadata(path: string, page: Metadata = {}): Promise<M
   }
   languages["x-default"] = url(ENABLED_LOCALES[0] ?? "en");
 
+  // A page that declares openGraph loses the card its parent segment carries,
+  // so it is named here. A player has a card of their own, and naming one would
+  // replace it.
+  const images = path.startsWith("/players/")
+    ? {}
+    : {
+        images: [
+          {
+            url: `${SITE_URL}/${locale}/opengraph-image`,
+            alt: `${t.common.productName} · ${t.common.descriptor}`,
+            ...OG_SIZE,
+          },
+        ],
+      };
+
   return {
     ...page,
     alternates: { canonical: url(locale), languages },
@@ -40,6 +56,7 @@ export async function pageMetadata(path: string, page: Metadata = {}): Promise<M
       siteName: t.common.productName,
       locale: t.common.meta.ogLocale,
       url: url(locale),
+      ...images,
     },
   };
 }

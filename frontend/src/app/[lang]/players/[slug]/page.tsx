@@ -114,7 +114,12 @@ export async function generateMetadata(props: PageProps<"/[lang]/players/[slug]"
   const profile = await getPlayerProfile(slug);
   // An unknown id has no address to declare: the page below answers 404.
   if (!profile) return {};
-  return pageMetadata(`/players/${slug}`, { title: profile.player.name });
+  const t = await getDictionary();
+  const name = profile.player.name;
+  return pageMetadata(`/players/${slug}`, {
+    title: `${name} — ${t.profile.eyebrow}`,
+    description: t.profile.shareDescription.replace("{name}", () => name),
+  });
 }
 
 export default async function PlayerProfilePage(props: PageProps<"/[lang]/players/[slug]">) {

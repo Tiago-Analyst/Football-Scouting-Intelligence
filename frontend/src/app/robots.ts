@@ -3,6 +3,15 @@ import type { MetadataRoute } from "next";
 import { ENABLED_LOCALES } from "@/i18n/config";
 import { DISALLOWED, IS_INDEXABLE, SITE_URL } from "@/lib/site";
 
+const LINK_PREVIEW_AGENTS = [
+  "Twitterbot",
+  "LinkedInBot",
+  "facebookexternalhit",
+  "WhatsApp",
+  "Discordbot",
+  "Slackbot-LinkExpanding",
+];
+
 /**
  * What a crawler may look at.
  *
@@ -32,7 +41,16 @@ export default function robots(): MetadataRoute.Robots {
   ];
 
   return {
-    rules: { userAgent: "*", allow: "/", disallow },
+    rules: [
+      { userAgent: "*", allow: "/", disallow },
+      // These fetch one page to draw the preview of a link somebody pasted; they
+      // build no search index. Without this a shared player has no preview.
+      {
+        userAgent: LINK_PREVIEW_AGENTS,
+        allow: "/",
+        disallow: disallow.filter((route) => !route.endsWith("/players/")),
+      },
+    ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };
