@@ -9,10 +9,11 @@ import { apiMessage } from "@/components/player/ApiMessage";
 import { getDictionary } from "@/i18n/dictionaries";
 import { formatters } from "@/i18n/format";
 import { getHealth, getMeta } from "@/lib/system";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.status.meta.title };
+  return { robots: NOINDEX, title: t.status.meta.title };
 }
 
 export default async function StatusPage() {

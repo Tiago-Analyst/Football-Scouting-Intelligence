@@ -12,10 +12,11 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { formatters } from "@/i18n/format";
 import { getCurrentUser } from "@/lib/auth";
 import { getShortlists } from "@/lib/shortlists";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.shortlists.meta.title };
+  return { robots: NOINDEX, title: t.shortlists.meta.title };
 }
 
 export default async function ShortlistsPage() {

@@ -34,10 +34,11 @@ import {
   getRecruitmentScores,
   runRecruitmentSearch,
 } from "@/lib/players";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.recruitment.meta.title, description: t.recruitment.meta.description };
+  return pageMetadata("/recruitment", { title: t.recruitment.meta.title, description: t.recruitment.meta.description });
 }
 
 const POSITION_GROUPS = ["GK", "CB", "FB_WB", "DM", "CM", "AM", "WINGER", "FORWARD"];

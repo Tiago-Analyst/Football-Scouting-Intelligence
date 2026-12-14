@@ -5,10 +5,11 @@ import { AppLink as Link } from "@/components/ui/AppLink";
 import { Callout } from "@/components/ui/States";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
+import { NOINDEX } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.auth.verifyEmail.metaTitle };
+  return { robots: NOINDEX, title: t.auth.verifyEmail.metaTitle };
 }
 
 export default async function VerifyEmailPage() {

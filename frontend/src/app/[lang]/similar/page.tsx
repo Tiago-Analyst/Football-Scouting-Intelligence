@@ -21,10 +21,11 @@ import { CompetitionCoverageNote } from "@/components/ui/CompetitionCoverageNote
 import { Explainer } from "@/components/ui/Explainer";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { getCompetitions, getSimilarPlayers, searchPlayers } from "@/lib/players";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.similarity.meta.title, description: t.similarity.meta.description };
+  return pageMetadata("/similar", { title: t.similarity.meta.title, description: t.similarity.meta.description });
 }
 
 function first(value: string | string[] | undefined): string | undefined {

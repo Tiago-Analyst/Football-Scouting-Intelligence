@@ -18,10 +18,11 @@ import { getCompetitions } from "@/lib/players";
 import { seasonSpread } from "@/lib/seasonSpread";
 import { getDataQuality, getMeta } from "@/lib/system";
 import type { CheckStatus, ProviderQuality, QualityCheck, SourceFreshness } from "@/types/api";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.quality.meta.title, description: t.quality.meta.description };
+  return pageMetadata("/data-quality", { title: t.quality.meta.title, description: t.quality.meta.description });
 }
 
 const TONE: Record<CheckStatus, BadgeTone> = {

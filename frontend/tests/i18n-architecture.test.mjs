@@ -347,11 +347,13 @@ test("the html element carries the language of the page", () => {
 });
 
 test("metadata is generated per language and declares its alternates", () => {
+  // The layout must not: every page below it would inherit the same address.
   const layout = read("src/app/[lang]/layout.tsx");
   assert.match(layout, /export async function generateMetadata/);
-  assert.match(layout, /alternates:/);
-  assert.match(layout, /languages\["x-default"\]/);
-  assert.match(layout, /canonical:/);
+  assert.equal(/canonical:|alternates:/.test(layout), false);
+  const helper = read("src/lib/metadata.ts");
+  assert.match(helper, /canonical:/);
+  assert.match(helper, /languages\["x-default"\]/);
 });
 
 test("the sitemap names one URL per page with its languages beside it", () => {

@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { localePath } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
  * No `title`: the layout's default is already this page's name, and setting one
@@ -12,7 +13,7 @@ import { localePath } from "@/i18n/routing";
  */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { description: t.home.meta.description };
+  return pageMetadata("/", { description: t.home.meta.description });
 }
 
 /**

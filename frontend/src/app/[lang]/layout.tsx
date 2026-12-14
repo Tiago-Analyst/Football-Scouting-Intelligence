@@ -27,25 +27,16 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
  * the Open Graph locale differ per language and a static export cannot read
  * the route.
  *
- * `alternates.languages` is what keeps two languages of the same page from
- * competing as duplicate content: it tells a crawler that `/en/methodology`
- * and `/pt/methodology` are the same document, and `canonical` names which
- * URL this one is. `x-default` points at the default locale for a reader
- * whose language matches neither.
+ * Nothing here names an address. Metadata merges shallowly, so a canonical URL
+ * set in the layout is inherited by every page below it; each page declares its
+ * own through `pageMetadata`.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
   const t = await getDictionary();
   const meta = t.common.meta;
   // The product's name, from the one place it is written. `title` is the
   // name itself; `titleTemplate` is Next's `%s` suffix with the name in it.
   const product = t.common.productName;
-
-  const languages: Record<string, string> = {};
-  for (const other of ENABLED_LOCALES) {
-    languages[LOCALE_TAG[other]] = `${SITE_URL}/${other}`;
-  }
-  languages["x-default"] = `${SITE_URL}/${ENABLED_LOCALES[0] ?? "en"}`;
 
   // A bare name says nothing in a search result or a shared link.
   const fullTitle = `${product} · ${t.common.descriptor}`;
@@ -61,26 +52,12 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: meta.description,
     applicationName: product,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}`,
-      languages,
-    },
     // Belt and braces with robots.ts: that file governs the crawler, this governs
     // the page. Until a real origin exists, neither invites indexing.
     robots: IS_PUBLIC_ORIGIN ? { index: true, follow: true } : { index: false, follow: false },
-    openGraph: {
-      type: "website",
-      siteName: product,
-      title: fullTitle,
-      description: meta.description,
-      url: `${SITE_URL}/${locale}`,
-      locale: meta.ogLocale,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description: meta.description,
-    },
+    // Title and description come from whichever page is being shared.
+    openGraph: { type: "website", siteName: product, locale: meta.ogLocale },
+    twitter: { card: "summary_large_image" },
     // The palette defines both themes; telling the browser lets it match form
     // controls and the scrollbar rather than assuming light.
     other: { "color-scheme": "light dark" },
