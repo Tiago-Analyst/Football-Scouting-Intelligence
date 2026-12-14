@@ -3,6 +3,7 @@
   "years": "{age} anos",
   "footed": "pé {foot}",
   "height": "{cm}cm",
+  "onThisPage": "Nesta página",
   "demoData": "Dados de demonstração",
   "context": {
     "performance": "Contexto de desempenho",
