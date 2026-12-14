@@ -2,13 +2,14 @@
  * Where this site lives, and what a crawler may do with it.
  *
  * The canonical origin has to be known at build time for absolute URLs in
- * metadata, sitemaps and social cards. It is not deployed anywhere yet, so it
- * falls back to localhost — which is correct for development and obviously
- * wrong in a sitemap, which is the point: a sitemap full of localhost URLs is
- * visible, while a silently relative one is not.
+ * metadata, sitemaps and social cards. Production sets it to
+ * https://crivoscout.com; unset, it falls back to localhost — which is correct
+ * for development and obviously wrong in a sitemap, which is the point: a
+ * sitemap full of localhost URLs is visible, while a silently relative one is
+ * not.
  */
 
-/** Set `SITE_URL` at build time once a domain exists. */
+/** Read at build time: changing `SITE_URL` needs a new build. */
 export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 /** True once the site has a real origin rather than the local fallback. */

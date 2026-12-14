@@ -66,7 +66,7 @@ jobs:
     steps:
       - name: Request every public page once
         env:
-          SITE: https://football-scouting-intelligence.vercel.app
+          SITE: https://crivoscout.com
         run: |
           set -o pipefail
 
