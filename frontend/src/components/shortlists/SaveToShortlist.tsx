@@ -5,7 +5,7 @@ import { localePath } from "@/i18n/routing";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useCallback, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 
 import { listShortlistsAction, savePlayerAction } from "@/app/actions/shortlists";
@@ -49,6 +49,19 @@ export function SaveToShortlist({
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(savePlayerAction, EMPTY_FORM_STATE);
 
+  const returnFocus = useRef(false);
+  const trigger = useCallback((button: HTMLButtonElement | null) => {
+    if (button && returnFocus.current) {
+      returnFocus.current = false;
+      button.focus();
+    }
+  }, []);
+
+  function close() {
+    returnFocus.current = true;
+    setOpen(false);
+  }
+
   function begin() {
     if (readIdentity() === null) {
       router.push(localePath(locale, `/sign-in?next=${encodeURIComponent(`/players/${playerId}`)}`));
@@ -62,7 +75,7 @@ export function SaveToShortlist({
 
   if (!open) {
     return (
-      <button type="button" onClick={begin} className={buttonStyles("primary", "sm")}>
+      <button ref={trigger} type="button" onClick={begin} className={buttonStyles("primary", "sm")}>
         {copy.save}
       </button>
     );
@@ -78,7 +91,7 @@ export function SaveToShortlist({
 
   if (shortlists.length === 0) {
     return (
-      <Link href={localePath(locale, "/shortlists")} className={buttonStyles("secondary", "sm")}>
+      <Link ref={focusOnMount} href={localePath(locale, "/shortlists")} className={buttonStyles("secondary", "sm")}>
         {copy.create}
       </Link>
     );
@@ -87,6 +100,9 @@ export function SaveToShortlist({
   return (
     <form
       action={formAction}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") close();
+      }}
       className="w-72 space-y-2 rounded-lg border border-border bg-surface p-3 shadow-pop"
     >
       <input type="hidden" name="player_id" value={playerId} />
@@ -95,6 +111,7 @@ export function SaveToShortlist({
         {copy.saveTo.replace("{player}", playerName)}
       </label>
       <select
+        ref={focusOnMount}
         id="shortlist_id"
         name="shortlist_id"
         defaultValue={shortlists[0]?.shortlist_id}
@@ -135,7 +152,7 @@ export function SaveToShortlist({
         <SaveButton copy={copy} />
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={close}
           className="text-xs text-subtle hover:text-text"
         >
           {copy.cancel}
@@ -146,6 +163,11 @@ export function SaveToShortlist({
       </p>
     </form>
   );
+}
+
+// Outside the component, so it runs when the element appears and not on every render.
+function focusOnMount(element: HTMLElement | null) {
+  element?.focus();
 }
 
 function SaveButton({ copy }: { copy: Record<string, string> }) {

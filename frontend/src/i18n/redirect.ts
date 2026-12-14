@@ -1,7 +1,7 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { DEFAULT_LOCALE, isEnabled, LOCALE_COOKIE, type Locale } from "./config";
-import { localePath } from "./routing";
+import { localeOf, localePath } from "./routing";
 
 /**
  * Redirecting without losing the language.
@@ -21,11 +21,15 @@ import { localePath } from "./routing";
  * The locale a Server Action should redirect into.
  *
  * An action cannot read a root parameter — `next/root-params` is for Server
- * Components — so it reads the cookie the selector writes. That is the stored
- * preference rather than the URL the form was posted from, which is the best
- * an action can do and is right whenever the two agree.
+ * Components — so it reads the language of the page that called it from the
+ * Referer. The cookie is only the fallback: only the selector writes it, so a
+ * reader who arrived on a `/pt/...` link has none.
  */
 export async function actionLocale(): Promise<Locale> {
+  const referer = (await headers()).get("referer");
+  const page = referer && URL.canParse(referer) ? localeOf(new URL(referer).pathname) : null;
+  if (page && isEnabled(page)) return page;
+
   const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
   return stored && isEnabled(stored) ? stored : DEFAULT_LOCALE;
 }

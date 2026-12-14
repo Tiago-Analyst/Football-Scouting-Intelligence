@@ -8,7 +8,7 @@
   "description": "Filter by profile, playing time and market criteria. Role fit and percentiles are calculated within each player's position group.",
   "error": {
     "title": "Could not load players",
-    "description": "The API did not respond. Check that the backend is running."
+    "description": "Try again in a moment. The filters you chose are kept."
   },
   "filters": {
     "heading": "Filters",

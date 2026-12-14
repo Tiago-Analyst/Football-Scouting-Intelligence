@@ -209,7 +209,7 @@ test("every detailed section is still there, after a heading that says so", () =
     "<IntelligenceRadar",
     "<MarketValueChart",
     "<TransferHistory",
-    "t.profile.similar.title",
+    "{t.profile.similar.title}</h2>",
   ]) {
     assert.ok(code.indexOf(marker) > evidence, `${marker} is missing or above the evidence heading`);
   }

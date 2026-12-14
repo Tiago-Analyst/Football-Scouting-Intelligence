@@ -122,6 +122,33 @@ export async function generateMetadata(props: PageProps<"/[lang]/players/[slug]"
   });
 }
 
+/** A wrapper that keeps the card inside it stretched as it was, and a link's
+ * target clear of the sticky header. */
+const ANCHOR = "grid min-w-0 grid-cols-1 scroll-mt-20";
+
+/**
+ * Links to the sections, on a phone, where this page is eleven screens long.
+ * A native `<details>`: keyboard operable, no script, one line while closed.
+ */
+function SectionIndex({ label, sections }: { label: string; sections: string[][] }) {
+  return (
+    <details className="rounded-lg border border-border bg-surface lg:hidden">
+      <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{label}</summary>
+      <nav aria-label={label} className="border-t border-border py-1">
+        <ul>
+          {sections.map(([id, title]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="block px-4 py-2.5 text-sm text-muted hover:text-text">
+                {title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  );
+}
+
 export default async function PlayerProfilePage(props: PageProps<"/[lang]/players/[slug]">) {
   const { slug } = await props.params;
   // One request rather than four. At five and a half thousand profiles the
@@ -224,6 +251,19 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
         }
       />
 
+      <SectionIndex
+        label={t.profile.onThisPage}
+        sections={[
+          ...(profile.interpretation ? [["reading", t.components.interpretation.title]] : []),
+          ...(stats?.sample ? [["confidence", t.components.dataConfidence.title]] : []),
+          ["intelligence", t.profile.intelligence.title],
+          ["roles", t.profile.roles.title],
+          ["market-value", t.components.marketChart.title],
+          ["performance", t.profile.performance.title],
+          ["similar", t.profile.similar.title],
+        ]}
+      />
+
       {/* Before the numbers, what the numbers are about. */}
       <PlayerContext player={player} />
 
@@ -311,9 +351,15 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
           }
         >
           {profile.interpretation ? (
-            <ScoutingInterpretation interpretation={profile.interpretation} />
+            <div id="reading" className={ANCHOR}>
+              <ScoutingInterpretation interpretation={profile.interpretation} />
+            </div>
           ) : null}
-          {stats?.sample ? <DataConfidence sample={stats.sample} /> : null}
+          {stats?.sample ? (
+            <div id="confidence" className={ANCHOR}>
+              <DataConfidence sample={stats.sample} />
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -327,7 +373,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card id="intelligence" className="scroll-mt-20">
           <CardHeader
             title={
               <span className="flex items-center gap-1.5">
@@ -427,7 +473,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
           ) : null}
         </Card>
 
-        <Card>
+        <Card id="roles" className="scroll-mt-20">
           <CardHeader
             title={
               <span className="flex items-center gap-1.5">
@@ -691,15 +737,19 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
       {stats?.scores && stats.scores.length > 0 ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
           <IntelligenceRadar scores={stats.scores} />
-          <MarketValueChart points={profile.market_value_history} />
+          <div id="market-value" className={ANCHOR}>
+            <MarketValueChart points={profile.market_value_history} />
+          </div>
         </div>
       ) : (
-        <MarketValueChart points={profile.market_value_history} />
+        <div id="market-value" className={ANCHOR}>
+          <MarketValueChart points={profile.market_value_history} />
+        </div>
       )}
 
       <TransferHistory transfers={profile.transfers} />
 
-      <Card>
+      <Card id="performance" className="scroll-mt-20">
         <CardHeader
           title={t.profile.performance.title}
           description={
@@ -744,7 +794,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
                       ) : null}
                     </span>
                   </TD>
-                  <TD numeric>{metric.value !== null ? metric.value.toFixed(2) : "–"}</TD>
+                  <TD numeric>{metric.value !== null ? f.decimal(metric.value, 2) : "–"}</TD>
                   <TD>
                     {metric.performance_percentile !== null ? (
                       <>
@@ -844,7 +894,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
         </Callout>
       ) : null}
 
-      <section className="space-y-3">
+      <section id="similar" className="scroll-mt-20 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">{t.profile.similar.title}</h2>
           <ButtonLink href={`/similar?player=${player.player_id}`} variant="secondary" size="sm">
@@ -1010,6 +1060,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
 
 async function WhyBestRole({ role }: { role: Score }) {
   const t = await getDictionary();
+  const f = await formatters();
   const components = [...role.components].sort(
     (a, b) => (b.contribution ?? 0) - (a.contribution ?? 0),
   );
@@ -1038,13 +1089,13 @@ async function WhyBestRole({ role }: { role: Score }) {
                   {componentName(t, component.metric, component.label)}
                 </TD>
                 <TD numeric>
-                  {component.percentile !== null ? component.percentile.toFixed(1) : "–"}
+                  {component.percentile !== null ? f.decimal(component.percentile, 1) : "–"}
                 </TD>
                 <TD numeric className="text-muted">
                   {Math.round(component.weight)}%
                 </TD>
                 <TD numeric className="font-medium">
-                  {component.contribution !== null ? component.contribution.toFixed(1) : "–"}
+                  {component.contribution !== null ? f.decimal(component.contribution, 1) : "–"}
                 </TD>
               </TR>
             ))}

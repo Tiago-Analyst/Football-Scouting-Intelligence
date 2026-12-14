@@ -33,7 +33,7 @@
     "readyActionBefore": "Prima ",
     "readyActionAfter": " para a executar.",
     "errorTitle": "Não foi possível ordenar os candidatos",
-    "errorDescription": "A API não respondeu, ou nenhum peso foi definido acima de zero.",
+    "errorDescription": "Confirme que pelo menos um peso está acima de zero e tente novamente dentro de momentos.",
     "cannotScoreTitle": "Este perfil não pode ser pontuado",
     "noMatchTitle": "Nenhum jogador corresponde a este perfil",
     "noMatchDescription": "Experimente alargar os filtros ou baixar os minutos mínimos.",
@@ -54,7 +54,7 @@
   "blocked": {
     "willRankNobody": "Este perfil não vai ordenar ninguém.",
     "build": "Ordenar candidatos",
-    "cannotProduce": "{scores} não pode ser produzido para nenhum jogador, pelo que este perfil não corresponde a ninguém.",
+    "cannotProduce": "Não é possível produzir {scores} para nenhum jogador, pelo que este perfil não corresponde a ninguém.",
     "setOne": "Ponha esse peso a zero para executar a pesquisa.",
     "setMany": "Ponha esses pesos a zero para executar a pesquisa.",
     "adapt": "Adaptar os pesos aos dados disponíveis",

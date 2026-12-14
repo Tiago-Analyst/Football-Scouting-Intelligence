@@ -7,18 +7,18 @@
   "title": "Sobre este projeto",
   "description": "Para que serve a plataforma, como está construída, e em que ponto se encontra.",
   "intro": {
-    "problem": "O recrutamento no futebol implica comparar jogadores que jogam em ligas diferentes, em sistemas diferentes, durante períodos diferentes. As estatísticas em bruto viajam mal através dessas fronteiras: nove passes progressivos por 90 minutos significam uma coisa para um defesa-central numa equipa de posse e algo inteiramente diferente para um médio numa equipa de contra-ataque.",
+    "problem": "O recrutamento no futebol implica comparar jogadores que jogam em ligas diferentes, em sistemas diferentes, durante períodos diferentes. As estatísticas em bruto comparam-se mal entre contextos tão diferentes: nove passes progressivos por 90 minutos significam uma coisa para um defesa-central numa equipa de posse e algo inteiramente diferente para um médio numa equipa de contra-ataque.",
     "purpose": "Esta plataforma existe para acrescentar o contexto que torna esses números comparáveis — percentis face a pares, perfis por função, semelhança estatística — e para manter o raciocínio à vista, de modo a que um analista de recrutamento possa discutir o resultado em vez de simplesmente o aceitar."
   },
   "build": {
     "title": "Como está construída",
     "pipeline": "Os dados de jogo e os dados de mercado são carregados em lotes agendados, reconciliados numa única identidade de jogador, transformados em métricas por 90 minutos e em percentis contextuais, e depois pontuados para funções e semelhança. Está tudo pré-calculado e guardado, pelo que carregar uma página lê da base de dados em vez de desencadear uma chamada ao fornecedor ou a execução de um modelo.",
-    "stack": "Um serviço em Python e FastAPI é o dono da camada analítica e da base de dados; uma aplicação Next.js desenha a interface no servidor. A lógica analítica permanece no servidor."
+    "stack": "Um serviço em Python e FastAPI é responsável pela camada analítica e pela base de dados; uma aplicação Next.js desenha a interface no servidor. A lógica analítica permanece no servidor."
   },
   "status": {
     "title": "Estado atual",
     "running": "O pipeline analítico está ligado e a funcionar. Os dados de desempenho vêm do FootyStats e o contexto de mercado de um conjunto de dados público do Transfermarkt; os dois são reconciliados numa só identidade de jogador, validados, e publicados neste site apenas depois de uma atualização completa ter passado as suas verificações. Os valores apresentados são calculados a partir desses dados, não são marcadores de posição.",
-    "notFinished": "O que isso não quer dizer é terminado.",
+    "notFinished": "Isso não quer dizer que esteja terminado.",
     "reportsBefore": "A página de ",
     "reportsLink": "qualidade dos dados",
     "reportsAfter": " reporta exatamente quais, e quando cada fonte foi publicada pela última vez."

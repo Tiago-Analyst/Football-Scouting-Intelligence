@@ -105,7 +105,7 @@
     "title": "Leitura de observação",
     "tooltipLabel": "De onde vem isto?",
     "tooltip": "Gerado a partir dos números desta página por regras fixas — um limiar aplicado a um percentil que pode ver abaixo. Não há nenhum modelo de linguagem envolvido, e nada aqui é um juízo que os dados não sustentem.",
-    "description": "Os números abaixo, lidos. Confronte qualquer linha com a tabela de onde veio.",
+    "description": "Uma leitura dos números abaixo. Confronte qualquer linha com a tabela de onde veio.",
     "profile": "Perfil",
     "strengths": "Destaques estatísticos",
     "strengthsNote": "Sinais com percentis mais elevados nesta população de comparação; não constituem uma avaliação de scouting.",

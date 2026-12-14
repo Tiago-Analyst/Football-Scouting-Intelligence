@@ -160,8 +160,16 @@ export function formatPercent(tag: LocaleTag, share: number): string {
   });
 }
 
+/** A figure with a fixed number of decimals: 5.15 / 5,15. */
+export function formatDecimal(tag: LocaleTag, value: number, digits: number): string {
+  return value.toLocaleString(tag, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 /**
- * The seven, bound to one locale.
+ * The eight, bound to one locale.
  *
  * Here rather than in `@/i18n/format` because this module imports nothing:
  * the shortlist row is a Client Component, and a module that reaches
@@ -173,6 +181,8 @@ export interface Formatters {
   tag: LocaleTag;
   /** Grouped integer: 2,195 / 2195. */
   count: (value: number) => string;
+  /** A fixed number of decimals: 5.15 / 5,15. */
+  decimal: (value: number, digits: number) => string;
   /** A 0-1 share as a percentage: 99.9% / 99,9%. */
   percent: (share: number) => string;
   /** Compact euro amount: €4.0m / €4,0m. */
@@ -191,6 +201,7 @@ export function bindFormatters(tag: LocaleTag): Formatters {
   return {
     tag,
     count: (value) => formatCount(tag, value),
+    decimal: (value, digits) => formatDecimal(tag, value, digits),
     percent: (share) => formatPercent(tag, share),
     euro: (value) => formatEuro(tag, value),
     date: (iso) => formatDate(tag, iso),

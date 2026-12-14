@@ -4,6 +4,7 @@
   "years": "{age} years",
   "footed": "{foot} footed",
   "height": "{cm}cm",
+  "onThisPage": "On this page",
   "demoData": "Demo data",
   "context": {
     "performance": "Performance context",

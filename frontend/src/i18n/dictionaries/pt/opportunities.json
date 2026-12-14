@@ -8,7 +8,7 @@
   "description": "Jogadores cuja adequação à função, idade, tempo de jogo e posição de mercado podem merecer atenção. Defina os critérios; o ecrã mostra porque é que cada jogador apareceu.",
   "error": {
     "title": "Não foi possível carregar as oportunidades",
-    "description": "A API não respondeu. Verifique se o backend está a correr."
+    "description": "Tente novamente dentro de momentos. Os critérios que definiu mantêm-se."
   },
   "criteria": {
     "heading": "Critérios",

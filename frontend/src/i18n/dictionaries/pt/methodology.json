@@ -15,7 +15,7 @@
   },
   "sources": {
     "title": "Fontes de dados",
-    "providers": "Os dados de desempenho vêm de um fornecedor de dados de jogo. A identidade do jogador, os valores de mercado, os contratos e o histórico de transferências vêm do conjunto de dados público do Transfermarkt. O site em si nunca é raspado.",
+    "providers": "Os dados de desempenho vêm de um fornecedor de dados de jogo. A identidade do jogador, os valores de mercado, os contratos e o histórico de transferências vêm do conjunto de dados público do Transfermarkt. O próprio site nunca é alvo de recolha automática de dados.",
     "identity": "As duas fontes usam identificadores de jogador diferentes, pelo que são ligadas por um passo de resolução de identidade que combina nome normalizado, data de nascimento, nacionalidade, clube e posição, e que regista uma pontuação de confiança para cada correspondência. As correspondências de baixa confiança não são ligadas automaticamente; ficam retidas para revisão manual."
   },
   "per90": {
@@ -46,7 +46,7 @@
     "notAdjustedEmphasis": "O percentil não é ajustado a nada disto.",
     "notAdjustedRest": " Não é ajustado à maturidade da época, não é ajustado à força da liga, e não é ajustado à quantidade de evidência que sustenta o valor do próprio jogador. Essas coisas são reportadas à parte — como a composição da população de comparação, como minutos, e como faixa de amostra — porque um ajuste incorporado num número publicado é um ajuste que o leitor não pode verificar.",
     "bothAtOnce": "Por isso um jogador pode honestamente mostrar um percentil baixo em todas as ligas e uma amostra consolidada (900 minutos ou mais) ao mesmo tempo. O percentil descreve onde o seu valor observado se situa na distribuição observada; a amostra descreve quanto futebol produziu esse valor. Respondem a perguntas diferentes e nenhum corrige o outro.",
-    "discovery": "As superfícies de descoberta — recrutamento, substitutos, oportunidades, jogadores semelhantes — aplicam de facto uma ordenação sensível à evidência, e mostram os dois números: o valor analítico em bruto e o valor pelo qual a lista foi ordenada, com a razão. Essa ordenação nunca altera o percentil apresentado. A analítica em bruto e a ordenação de descoberta são mantidas separadas de propósito."
+    "discovery": "As páginas de descoberta — recrutamento, substitutos, oportunidades, jogadores semelhantes — aplicam de facto uma ordenação sensível à evidência, e mostram os dois números: o valor analítico em bruto e o valor pelo qual a lista foi ordenada, com a razão. Essa ordenação nunca altera o percentil apresentado. A analítica em bruto e a ordenação de descoberta são mantidas separadas de propósito."
   },
   "scores": {
     "title": "Pontuações de inteligência",
