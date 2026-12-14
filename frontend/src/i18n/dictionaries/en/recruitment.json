@@ -33,7 +33,7 @@
     "readyActionBefore": "Press ",
     "readyActionAfter": " to run it.",
     "errorTitle": "Could not rank the candidates",
-    "errorDescription": "The API did not respond, or no weight was set above zero.",
+    "errorDescription": "Check that at least one weight is above zero, and try again in a moment.",
     "cannotScoreTitle": "This profile cannot be scored",
     "noMatchTitle": "No players match this profile",
     "noMatchDescription": "Try widening the filters or lowering the minimum minutes.",

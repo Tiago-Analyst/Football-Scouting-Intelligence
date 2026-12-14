@@ -8,7 +8,7 @@
   "description": "Filtrar por perfil, tempo de jogo e critérios de mercado. As adequações e percentis são calculados face ao respetivo grupo posicional.",
   "error": {
     "title": "Não foi possível carregar os jogadores",
-    "description": "A API não respondeu. Verifique se o backend está a correr."
+    "description": "Tente novamente dentro de momentos. Os filtros que escolheu mantêm-se."
   },
   "filters": {
     "heading": "Filtros",
@@ -40,7 +40,7 @@
     "sortBy": "Ordenar por",
     "sortTooltipLabel": "Como funciona a ponderação pela evidência",
     "sortTooltip": "A opção «Adequação à função, ponderada pela evidência» aproxima cada valor da média dos jogadores que estão a ser ordenados, na proporção do pouco tempo de jogo que o sustenta. A partir de 900 minutos o valor tem peso total e é devolvido exatamente como está, pelo que só se movem os valores abaixo desse limiar e uma amostra estabelecida nunca é reduzida. Numa lista em que todos já estão estabelecidos, esta ordenação e a bruta dão a mesma ordem.",
-    "rankedExplainer": "Ordenado aproxima cada pontuação da média dos jogadores ordenados, na proporção do pouco tempo de jogo que a sustenta. A percentagem sob a pontuação é a parte do limiar de amostra consolidada (900 minutos) que os minutos desse jogador representam; a 100% a pontuação não muda. Passe o rato por cima de uma percentagem para ver os valores desse jogador. A adequação ao papel em si não é alterada.",
+    "rankedExplainer": "Ordenado aproxima cada pontuação da média dos jogadores ordenados, na proporção do pouco tempo de jogo que a sustenta. A percentagem sob a pontuação é a parte do limiar de amostra consolidada (900 minutos) que os minutos desse jogador representam; a 100% a pontuação não muda. Passe o rato por cima de uma percentagem para ver os valores desse jogador. A adequação à função em si não é alterada.",
     "show": "Mostrar",
     "hide": "Ocultar",
     "activeCount": "{count} definidos",
@@ -87,8 +87,8 @@
   },
   "rawFitNote": {
     "title": "Os dois números da coluna Adequação bruta",
-    "first": "A <strong>adequação bruta à função</strong> é o compósito ponderado que está por trás da melhor função de um jogador, numa escala de 0 a 100. É uma pontuação nos seus próprios termos: um 80 bruto é um 80 bruto seja qual for a população, o que a torna comparável entre jogadores dentro de um mesma função, mas não entre funções diferentes, porque funções com ponderações distintas não partilham uma escala.",
-    "second": "O número mais pequeno é o <strong>percentil de adequação à função</strong>: onde esse compósito se situa entre os jogadores medidos para a mesma função. É o comparável, e é por ele que a melhor função foi escolhido.",
+    "first": "A <strong>adequação bruta à função</strong> é o compósito ponderado que está por trás da melhor função de um jogador, numa escala de 0 a 100. É uma pontuação nos seus próprios termos: um 80 bruto é um 80 bruto seja qual for a população, o que a torna comparável entre jogadores dentro de uma mesma função, mas não entre funções diferentes, porque funções com ponderações distintas não partilham uma escala.",
+    "second": "O número mais pequeno é o <strong>percentil de adequação à função</strong>: onde esse compósito se situa entre os jogadores medidos para a mesma função. É o comparável, e é por ele que a melhor função foi escolhida.",
     "third": "Nenhum deles é uma nota de observação, uma probabilidade ou uma medida de qualidade."
   }
 }

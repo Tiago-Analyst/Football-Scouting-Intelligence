@@ -40,7 +40,7 @@ test("it says why, on the control itself", () => {
   // copy by the server page.
   assert.match(flat(component), /copy\.cannotProduce/);
   assert.match(copy("en", "recruitment"), /cannot be produced for any player/);
-  assert.match(copy("pt", "recruitment"), /não pode ser produzido para nenhum jogador/);
+  assert.match(copy("pt", "recruitment"), /Não é possível produzir \{scores\} para nenhum jogador/);
 });
 
 test("it follows the weights as they are typed, not as they were rendered", () => {
