@@ -4,7 +4,7 @@
   },
   "eyebrow": "Operações",
   "title": "Estado do sistema",
-  "description": "Saúde em tempo real da API e de todas as dependências de que precisa, lida diretamente do backend.",
+  "description": "O estado, em tempo real, do serviço de análise e de tudo aquilo de que depende.",
   "unreachableTitle": "O serviço de análise não está a responder",
   "unreachableDescription": "Não foi possível obter o estado neste momento. Tente novamente dentro de momentos.",
   "appTitle": "Aplicação",
