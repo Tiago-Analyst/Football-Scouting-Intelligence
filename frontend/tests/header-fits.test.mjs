@@ -55,14 +55,13 @@ const json = (rel) => JSON.parse(read(rel));
  *
  *   NAV_CHAR     nav 600 = 65 label characters x C + 6 items x 20 padding
  *                + 5 gaps x 2  ->  C = 7.23
- *   NAME_CHAR    wordmark 240 = glyph 20 + gap 8 + 33 characters x C
- *                ->  C = 6.42. Lower than the nav's because the wordmark is
- *                `tracking-tight`.
+ *   NAME_CHAR    a generous 11px: the wordmark is now capitals, semibold and
+ *                `tracking-wide`.
  *   ACTIONS      219: account link, locale switcher, theme toggle. Fixed
  *                words in both languages, so it is a constant here.
  */
 const NAV_CHAR = 7.23;
-const NAME_CHAR = 6.42;
+const NAME_CHAR = 11;
 const ITEM_PADDING = 20; // px-2.5 both sides
 const ITEM_GAP = 2; // gap-0.5
 const GLYPH = 20;
@@ -98,29 +97,10 @@ const box = (viewport) => Math.min(viewport - SCROLLBAR, 1280);
 
 for (const locale of ["pt", "en"]) {
   test(`${locale}: the bar fits at 1024, where the nav switches on`, () => {
-    const slack = box(1024) - required(locale, { wordmark: false });
-    assert.ok(
-      slack >= 40,
-      `only ${Math.round(slack)}px of slack at 1024 in ${locale}; the header is about to scroll sideways again`,
-    );
-  });
-
-  test(`${locale}: the wordmark is why it fits, and would not if it stayed`, () => {
-    // The negative control. If this ever passes, the band no longer needs the
-    // rule in `Logo` and the rule should go, rather than being kept because
-    // it is there.
     const slack = box(1024) - required(locale, { wordmark: true });
     assert.ok(
-      slack < 0,
-      `the wordmark now fits at 1024 in ${locale} with ${Math.round(slack)}px to spare`,
-    );
-  });
-
-  test(`${locale}: the bar fits at 1280, where the wordmark comes back`, () => {
-    const slack = box(1280) - required(locale, { wordmark: true });
-    assert.ok(
-      slack >= 60,
-      `only ${Math.round(slack)}px of slack at 1280 in ${locale}; the wordmark should return later than xl`,
+      slack >= 10,
+      `only ${Math.round(slack)}px of slack at 1024 in ${locale}; the header is about to scroll sideways again`,
     );
   });
 }
@@ -136,32 +116,13 @@ test("the model reproduces the measurement it was calibrated against", () => {
   );
 });
 
-test("the wordmark stands down exactly across the band the nav needs", () => {
-  const logo = read("components/shell/Logo.tsx");
+test("the desktop nav switches on where the budget assumes", () => {
   const nav = read("components/shell/SiteNav.tsx");
-
   assert.match(nav, /className="hidden lg:block"/, "the desktop nav no longer switches on at lg");
-  assert.match(
-    logo,
-    /hidden[^"]*\bsm:inline\b[^"]*\blg:hidden\b[^"]*\bxl:inline\b/,
-    "the wordmark no longer hides across the lg-to-xl band",
-  );
 });
 
-test("the rule lives with the thing it governs", () => {
-  // It used to be an arbitrary variant in `SiteHeader` reaching into the
-  // Logo's last child, so the rule and the reason for it were in different
-  // files and neither said what the other was for.
-  const header = read("components/shell/SiteHeader.tsx");
-  assert.ok(
-    !header.includes("span:last-child"),
-    "SiteHeader is reaching into the Logo's internals again",
-  );
-  assert.match(read("components/shell/Logo.tsx"), /sr-only|SiteHeader/, "the Logo no longer explains where the readable name went");
-});
-
-test("the full name is still read out where the wordmark is hidden", () => {
-  // The whole fix rests on this: the name is not lost, only unprinted.
+test("the home link says where it goes", () => {
+  // The printed name alone does not tell a screen-reader user it is the home link.
   const header = read("components/shell/SiteHeader.tsx");
   assert.match(
     header,

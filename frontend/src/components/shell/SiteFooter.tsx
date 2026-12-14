@@ -18,6 +18,7 @@ export async function SiteFooter({ freshness = [] }: { freshness?: SourcePublica
             <p className="text-sm font-semibold tracking-tight">
               {t.common.productName}
             </p>
+            <p className="text-xs text-subtle">{t.common.descriptor}</p>
             <p className="text-xs leading-relaxed text-muted">
               {t.common.tagline}
             </p>

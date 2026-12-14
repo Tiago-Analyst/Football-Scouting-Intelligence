@@ -90,7 +90,7 @@ class Settings(BaseSettings):
     )
 
     # -- Application ----------------------------------------------------------
-    app_name: str = "Football Recruitment Intelligence"
+    app_name: str = "CRIVO"
     app_mode: AppMode = AppMode.DEMO
     app_env: AppEnv = AppEnv.DEVELOPMENT
     debug: bool = False

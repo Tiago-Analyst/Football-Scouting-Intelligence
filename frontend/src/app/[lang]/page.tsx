@@ -49,7 +49,11 @@ function Hero({ t }: { t: Dictionary }) {
           Where a deployment really is serving demo data, the backend says so in
           `/api/v1/meta` and the layout shows a banner sitewide. One source of
           truth, and it is the one that knows. */}
-      <h1 className="mt-5 max-w-3xl text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl">
+      <p className="mt-5 text-sm font-semibold tracking-tight text-accent">
+        {t.common.signature}
+      </p>
+
+      <h1 className="mt-3 max-w-3xl text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl">
         {t.home.hero.title}
       </h1>
 

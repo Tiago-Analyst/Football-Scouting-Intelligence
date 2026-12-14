@@ -88,6 +88,8 @@ test("no translated value is left as the English one by accident", () => {
   // genuinely reads the same in both languages, and the list is the argument.
   const ALLOWED_IDENTICAL = new Set([
     "common.productName",
+    // The descriptor under the name, kept in English like the name.
+    "common.descriptor",
     "common.meta.title",
     "common.meta.titleTemplate",
     "common.theme.label",

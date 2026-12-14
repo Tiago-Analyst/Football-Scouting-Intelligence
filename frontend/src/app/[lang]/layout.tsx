@@ -47,13 +47,16 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   languages["x-default"] = `${SITE_URL}/${ENABLED_LOCALES[0] ?? "en"}`;
 
+  // A bare name says nothing in a search result or a shared link.
+  const fullTitle = `${product} · ${t.common.descriptor}`;
+
   return {
     // Absolute URLs in social cards and canonical links are resolved against
     // this. Without it Next warns and emits relative ones, which no crawler or
     // chat client can follow.
     metadataBase: new URL(SITE_URL),
     title: {
-      default: product,
+      default: fullTitle,
       template: withProduct(t, meta.titleTemplate),
     },
     description: meta.description,
@@ -68,14 +71,14 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: product,
-      title: product,
+      title: fullTitle,
       description: meta.description,
       url: `${SITE_URL}/${locale}`,
       locale: meta.ogLocale,
     },
     twitter: {
       card: "summary_large_image",
-      title: product,
+      title: fullTitle,
       description: meta.description,
     },
     // The palette defines both themes; telling the browser lets it match form

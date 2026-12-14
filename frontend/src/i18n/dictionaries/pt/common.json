@@ -1,5 +1,7 @@
 {
-  "productName": "Football Recruitment Intelligence",
+  "productName": "CRIVO",
+  "descriptor": "Football Recruitment Intelligence",
+  "signature": "Encontra quem encaixa.",
   "tagline": "Análise de recrutamento assente em percentis contextuais, funções de jogador e semelhança estatística. As pontuações descrevem a adequação estatística a um perfil, não a qualidade do jogador.",
   "attribution": "Dados de desempenho fornecidos pela FootyStats. Dados de mercado e de identidade derivados do conjunto de dados público do Transfermarkt (dcaribou/transfermarkt-datasets). Todos os dados do fornecedor continuam a ser propriedade do respetivo titular e não são redistribuídos em massa.",
   "theme": {

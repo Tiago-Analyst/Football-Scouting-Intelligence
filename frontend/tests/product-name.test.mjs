@@ -41,7 +41,7 @@ const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const DICT = path.join(SRC, "i18n", "dictionaries");
 const LOCALES = ["en", "pt"];
 
-const NAME = "Football Recruitment Intelligence";
+const NAME = "CRIVO";
 const OLD_NAME = "Football Scouting Intelligence";
 
 /** The one entry allowed to spell the name out. */
