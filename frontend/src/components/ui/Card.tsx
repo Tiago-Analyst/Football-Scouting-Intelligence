@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Card({
+  id,
   className,
   children,
   primary,
 }: {
+  id?: string;
   className?: string;
   children: ReactNode;
   /** Level 1: the block the page exists for. At most one per page. */
@@ -14,6 +16,7 @@ export function Card({
 }) {
   return (
     <section
+      id={id}
       className={cn(
         "rounded-lg border border-border bg-surface shadow-card overflow-hidden",
         primary && "surface-primary",
