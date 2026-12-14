@@ -401,7 +401,7 @@ export function ComparisonTable({
                       </span>
                       {column.role.score !== null ? (
                         <span className="block text-[11px] text-subtle">
-                          {c.rawFit.replace("{score}", column.role.score.toFixed(1))}
+                          {c.rawFit.replace("{score}", f.decimal(column.role.score, 1))}
                         </span>
                       ) : null}
                       {/* `!= null`, because the field is optional as well as nullable:
@@ -473,7 +473,7 @@ export function ComparisonTable({
                                     : undefined
                                 }
                               >
-                                {metric.value.toFixed(2)}
+                                {f.decimal(metric.value, 2)}
                               </span>
                               {metric.performance_percentile !== null ? (
                                 <PercentileBar

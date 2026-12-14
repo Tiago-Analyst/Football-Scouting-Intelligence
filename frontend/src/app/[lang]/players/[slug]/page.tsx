@@ -736,7 +736,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
                       ) : null}
                     </span>
                   </TD>
-                  <TD numeric>{metric.value !== null ? metric.value.toFixed(2) : "–"}</TD>
+                  <TD numeric>{metric.value !== null ? f.decimal(metric.value, 2) : "–"}</TD>
                   <TD>
                     {metric.performance_percentile !== null ? (
                       <>
@@ -1002,6 +1002,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
 
 async function WhyBestRole({ role }: { role: Score }) {
   const t = await getDictionary();
+  const f = await formatters();
   const components = [...role.components].sort(
     (a, b) => (b.contribution ?? 0) - (a.contribution ?? 0),
   );
@@ -1030,13 +1031,13 @@ async function WhyBestRole({ role }: { role: Score }) {
                   {componentName(t, component.metric, component.label)}
                 </TD>
                 <TD numeric>
-                  {component.percentile !== null ? component.percentile.toFixed(1) : "–"}
+                  {component.percentile !== null ? f.decimal(component.percentile, 1) : "–"}
                 </TD>
                 <TD numeric className="text-muted">
                   {Math.round(component.weight)}%
                 </TD>
                 <TD numeric className="font-medium">
-                  {component.contribution !== null ? component.contribution.toFixed(1) : "–"}
+                  {component.contribution !== null ? f.decimal(component.contribution, 1) : "–"}
                 </TD>
               </TR>
             ))}
