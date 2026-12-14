@@ -1,14 +1,14 @@
 # What this is called, and why three names are correct
 
-The product is **Football Recruitment Intelligence**. The repository is
-`Tiago-Analyst/Football-Scouting-Intelligence`. The site is served from
-`football-scouting-intelligence.vercel.app`. All three are deliberate, and
-this file exists so the next person does not read the mismatch as an
-oversight and "fix" it.
+The product is **CRIVO**, described as "Football Recruitment Intelligence".
+The repository is `Tiago-Analyst/Football-Scouting-Intelligence`. The site is
+served from `crivoscout.com` (the older `.vercel.app` address still answers).
+The differences are deliberate, and this file exists so the next person does
+not read them as an oversight and "fix" them.
 
 ## The product name
 
-**Football Recruitment Intelligence**, written in exactly one place:
+**CRIVO**, written in exactly one place:
 
 ```
 frontend/src/i18n/dictionaries/{en,pt}/common.json  ->  productName

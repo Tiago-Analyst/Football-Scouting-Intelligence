@@ -1,4 +1,4 @@
-# Football Recruitment Intelligence
+# CRIVO — Football Recruitment Intelligence
 
 A football scouting and recruitment intelligence platform: contextual
 percentiles, player role fit, statistical similarity, recruitment profiles and

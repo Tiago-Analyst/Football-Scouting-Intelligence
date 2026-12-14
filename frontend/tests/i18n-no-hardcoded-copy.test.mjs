@@ -87,7 +87,7 @@ const EXEMPT = [/^src\/app\/\[lang\]\/design-system\//, /^src\/i18n\//];
 
 /** Literals that are not prose: units, identifiers, and the product's name. */
 const NOT_COPY = [
-  /^Football Recruitment Intelligence$/,
+  /^CRIVO$/,
   /^[A-Z][a-z]+ [a-z]+ [a-z]+$/u.source === null ? /x^/ : /x^/, // placeholder, never matches
 ];
 

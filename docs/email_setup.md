@@ -28,7 +28,7 @@ Check them again when you set it up: this file does not update itself.
    | Variable | Value |
    |---|---|
    | `RESEND_API_KEY` | the key from step 6 |
-   | `EMAIL_FROM` | e.g. `Football Recruitment Intelligence <no-reply@mail.yourdomain>` |
+   | `EMAIL_FROM` | e.g. `CRIVO <noreply@mail.crivoscout.com>` |
    | `APP_PUBLIC_URL` | the website's origin, e.g. `https://football-scouting-intelligence.vercel.app` (no path) |
    | `EMAIL_REPLY_TO` | optional: an address you read |
    | `CALLER_TOKEN` | already set, per the owner |
