@@ -86,7 +86,7 @@ export function RefreshProgress({
                 hint={
                   partial
                     ? copy.fetchedSoFar
-                    : copy.fetchedHint.replace("{pct}", current.completion_pct.toFixed(1))
+                    : copy.fetchedHint.replace("{pct}", f.decimal(current.completion_pct, 1))
                 }
               />
               <StatTile
