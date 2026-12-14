@@ -8,7 +8,7 @@
   "description": "Players whose role fit, age, playing time and market position may merit attention. Set the criteria; the screen shows why each player appeared.",
   "error": {
     "title": "Could not load opportunities",
-    "description": "The API did not respond. Check that the backend is running."
+    "description": "Try again in a moment. The criteria you set are kept."
   },
   "criteria": {
     "heading": "Criteria",

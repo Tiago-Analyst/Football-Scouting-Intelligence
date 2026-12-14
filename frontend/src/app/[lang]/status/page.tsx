@@ -28,19 +28,7 @@ export default async function StatusPage() {
       {health === null ? (
         <ErrorState
           title={s.unreachableTitle}
-          description={
-            <>
-              {s.unreachableBefore}
-              <code className="font-mono text-xs">uvicorn app.main:app --reload --port 8000</code>
-              {s.unreachableMiddle}
-              <code className="font-mono text-xs">backend/</code>
-              {s.unreachableThen}
-              <code className="font-mono text-xs">API_BASE_URL</code>
-              {s.unreachableIn}
-              <code className="font-mono text-xs">frontend/.env.local</code>
-              {s.unreachableAfter}
-            </>
-          }
+          description={s.unreachableDescription}
         />
       ) : (
         <>
