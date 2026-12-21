@@ -134,8 +134,17 @@ export type PresetStart =
       adapted: boolean;
       /** Unavailable dimensions the role weighted, with the weight each held. */
       removed: { key: string; weight: number }[];
+      /**
+       * The adaptation left ONE dimension of a role that weighted several. What
+       * the search then ranks is that dimension alone, not the role, so it is
+       * offered as a search on that dimension and never as the role.
+       */
+      singleDimension: boolean;
     }
-  | { kind: "unavailable"; defining: string };
+  | { kind: "unavailable"; reason: "defining" | "lost-share"; defining: string };
+
+/** A role losing this share of its weight or more is a different role. */
+export const MAX_LOST_SHARE = 0.5;
 
 /** The dimension with the largest weight; the first one listed wins a tie. */
 export function definingScore(weights: Record<string, number>): string | null {
@@ -146,13 +155,30 @@ export function definingScore(weights: Record<string, number>): string | null {
   return best;
 }
 
+/** Every dimension that shares the largest weight, so a tie cannot hide a loss. */
+function definingScores(weights: Record<string, number>): string[] {
+  const top = Math.max(0, ...Object.values(weights));
+  return top > 0 ? Object.keys(weights).filter((key) => weights[key] === top) : [];
+}
+
 export function presetStart(
   preset: { weights: Record<string, number>; unavailable_scores: { key: string }[] },
   scoreKeys: string[],
 ): PresetStart {
   const blocked = new Set(preset.unavailable_scores.map((score) => score.key));
-  const defining = definingScore(preset.weights);
-  if (defining !== null && blocked.has(defining)) return { kind: "unavailable", defining };
+  const defining = definingScore(preset.weights) ?? "";
+  // A role is only adaptable while what defines it survives: any of the
+  // dimensions tied for the largest weight, or half of the weight in all.
+  if (definingScores(preset.weights).some((key) => blocked.has(key))) {
+    return { kind: "unavailable", reason: "defining", defining };
+  }
+  const total = Object.values(preset.weights).reduce((sum, w) => sum + w, 0);
+  const lost = Object.entries(preset.weights)
+    .filter(([key]) => blocked.has(key))
+    .reduce((sum, [, w]) => sum + w, 0);
+  if (total > 0 && lost / total >= MAX_LOST_SHARE) {
+    return { kind: "unavailable", reason: "lost-share", defining };
+  }
 
   const entries = scoreKeys.map((key) => ({
     key,
@@ -163,15 +189,18 @@ export function presetStart(
   const result = adaptWeights(entries);
   if (!result.ok) {
     return result.reason === "nothing-to-adapt"
-      ? { kind: "ready", weights: original, adapted: false, removed: [] }
-      : { kind: "unavailable", defining: defining ?? "" };
+      ? { kind: "ready", weights: original, adapted: false, removed: [], singleDimension: false }
+      : { kind: "unavailable", reason: "defining", defining };
   }
+  const weights = Object.fromEntries(result.weights);
+  const kept = (w: Record<string, number>) => Object.values(w).filter((v) => v > 0).length;
   return {
     kind: "ready",
-    weights: Object.fromEntries(result.weights),
+    weights,
     adapted: true,
     removed: entries
       .filter((entry) => !entry.available && entry.weight > 0)
       .map((entry) => ({ key: entry.key, weight: entry.weight })),
+    singleDimension: kept(weights) === 1 && kept(original) > 1,
   };
 }

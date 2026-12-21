@@ -12,6 +12,7 @@ import { AppLink as Link } from "@/components/ui/AppLink";
 
 import { BlockedProfile } from "@/components/recruitment/BlockedProfile";
 import { ActivePreset, RolePresets } from "@/components/recruitment/RolePresets";
+import { presetStart } from "@/lib/weights";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -228,9 +229,18 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
     .map((key) => unavailable.get(key))
     .filter((score) => score !== undefined);
 
-  // The weights are the adapted start only while nothing unavailable is
-  // weighted: a reader who typed one back in has left the start behind.
-  const adaptedStart = first(params.adapted) === "1" && blockedNow.length === 0;
+  // The weights are the adapted start only while they ARE the start this role
+  // offered, number for number. Editing any of them, available or not, makes
+  // the profile the reader's own, and the page stops calling it the role's
+  // adaptation (and stops carrying the marker forward in the form).
+  const scoreKeys = SCORES.map((score) => score.key);
+  const offered = activePreset ? presetStart(activePreset, scoreKeys) : null;
+  const adaptedStart =
+    first(params.adapted) === "1" &&
+    blockedNow.length === 0 &&
+    offered?.kind === "ready" &&
+    offered.adapted &&
+    scoreKeys.every((key) => (weights[key] ?? 0) === (offered.weights[key] ?? 0));
 
   return (
     <div className="space-y-8">

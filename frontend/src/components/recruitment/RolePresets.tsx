@@ -1,6 +1,6 @@
 import { roleLabel } from "@/components/player/RoleName";
 import { AppLink as Link } from "@/components/ui/AppLink";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { componentName } from "@/i18n/metricNames";
 import { presetCoverage } from "@/lib/presetCoverage";
 import { presetStart } from "@/lib/weights";
@@ -46,6 +46,10 @@ const GROUP_ORDER = ["GK", "CB", "FB_WB", "DM", "CM", "AM", "WINGER", "FORWARD"]
  * it the link carries the role's own weights, as every link did before, so a
  * bookmark or a shared URL keeps meaning what it meant.
  */
+function scoreLabel(t: Dictionary, key: string): string {
+  return t.glossary.scores[key as keyof typeof t.glossary.scores]?.label ?? key;
+}
+
 export function presetHref(preset: RolePreset, scoreKeys: string[], adapted: boolean): string {
   const params = new URLSearchParams();
   params.set("preset", preset.key);
@@ -136,11 +140,13 @@ export async function RolePresets({
                         {roleLabel(t, preset.key)}
                       </span>
                       <span className="mt-0.5 block text-[10px] leading-snug text-warning">
-                        {t.components.presets.unavailableReason.replace(
-                          "{score}",
-                          t.glossary.scores[start.defining as keyof typeof t.glossary.scores]
-                            ?.label ?? start.defining,
-                        )}
+                        {start.reason === "lost-share"
+                          ? t.components.presets.unavailableLostShare
+                          : t.components.presets.unavailableReason.replace(
+                              "{score}",
+                              t.glossary.scores[start.defining as keyof typeof t.glossary.scores]
+                                ?.label ?? start.defining,
+                            )}
                       </span>
                     </li>
                   );
@@ -162,7 +168,14 @@ export async function RolePresets({
                     >
                       {roleLabel(t, preset.key)}
                     </Link>
-                    {coverage ? (
+                    {start.singleDimension ? (
+                      <span className="mt-0.5 block text-[10px] leading-snug text-warning">
+                        {t.components.presets.singleDimensionList.replace(
+                          "{score}",
+                          scoreLabel(t, Object.keys(start.weights).find((k) => start.weights[k] > 0) ?? ""),
+                        )}
+                      </span>
+                    ) : coverage ? (
                       <span
                         className={
                           coverage.tone === "minimal"
@@ -212,6 +225,11 @@ export async function ActivePreset({
      to round and threshold the number itself; two copies of that arithmetic is
      how one page comes to state two percentages for one preset. */
   const coverage = presetCoverage(preset);
+  const start = presetStart(preset, scoreKeys);
+  const single =
+    adapted && start.kind === "ready" && start.singleDimension
+      ? scoreLabel(t, Object.keys(start.weights).find((k) => start.weights[k] > 0) ?? "")
+      : null;
   return (
     <div className="rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <p className="flex flex-wrap items-baseline gap-2 text-xs font-medium">
@@ -235,6 +253,13 @@ export async function ActivePreset({
       {/* Said once, here, and only when the weights really are the adapted
           start: the reader who typed over them has left it. The way back to the
           role's own weights is a link, so adapting is never a one-way door. */}
+      {single ? (
+        <p className="mt-2 text-[11px] leading-relaxed text-warning">
+          {t.components.presets.singleDimensionNote
+            .replace(/\{score\}/g, single)
+            .replace("{role}", roleLabel(t, preset.key))}
+        </p>
+      ) : null}
       {adapted ? (
         <p className="mt-2 text-[11px] leading-relaxed text-subtle">
           {t.components.presets.adaptedNote.replace(

@@ -101,7 +101,7 @@ test("both languages say it, and neither claims the role is complete", () => {
 
 test("an old link still means what it meant: no marker, no adapted note", () => {
   const page = read("src/app/[lang]/recruitment/page.tsx");
-  assert.match(page, /first\(params\.adapted\) === "1" && blockedNow\.length === 0/);
+  assert.match(page, /first\(params\.adapted\) === "1" &&\s+blockedNow\.length === 0/);
 });
 
 test("the live brief is rebuilt when the server sends a different one", () => {
@@ -116,4 +116,44 @@ test("players left out for lack of a requested score are counted, not hidden", (
     const r = JSON.parse(read(`src/i18n/dictionaries/${locale}/recruitment.json`)).results;
     assert.ok(r.notRanked.includes("{unscored}") && r.notRanked.includes("{considered}"));
   }
+});
+
+test("a role that collapses to one dimension is a search on it, not the role", () => {
+  for (const key of ["defensive_stopper", "defensive_full_back"]) {
+    const r = start(key);
+    assert.equal(r.kind, "ready", key);
+    assert.equal(r.singleDimension, true, key);
+    assert.equal(r.weights.defensive_activity, 100, key);
+  }
+  for (const key of Object.keys(ROLES)) {
+    const r = start(key);
+    if (r.kind === "ready" && !["defensive_stopper", "defensive_full_back"].includes(key)) {
+      assert.equal(r.singleDimension, false, `${key} keeps more than one dimension`);
+    }
+  }
+});
+
+test("a tie for the largest weight cannot hide a loss", () => {
+  const preset = { weights: { a: 40, b: 40, c: 20 }, unavailable_scores: [{ key: "b" }] };
+  const r = presetStart(preset, ["a", "b", "c"]);
+  assert.equal(r.kind, "unavailable");
+  assert.equal(r.reason, "defining");
+});
+
+test("losing half of the weight or more disables the role, even when its largest dimension survives", () => {
+  const preset = {
+    weights: { a: 40, b: 30, c: 30 },
+    unavailable_scores: [{ key: "b" }, { key: "c" }],
+  };
+  const r = presetStart(preset, ["a", "b", "c"]);
+  assert.equal(r.kind, "unavailable");
+  assert.equal(r.reason, "lost-share");
+  // 49% lost is adaptable; 50% is not.
+  const edge = presetStart({ weights: { a: 51, b: 49 }, unavailable_scores: [{ key: "b" }] }, ["a", "b"]);
+  assert.equal(edge.kind, "ready");
+});
+
+test("the adaptation mark survives only while the weights are the offered start", () => {
+  const page = read("src/app/[lang]/recruitment/page.tsx");
+  assert.match(page, /scoreKeys\.every\(\(key\) => \(weights\[key\] \?\? 0\) === \(offered\.weights\[key\] \?\? 0\)\)/);
 });

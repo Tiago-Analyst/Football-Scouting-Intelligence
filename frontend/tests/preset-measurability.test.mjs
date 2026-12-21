@@ -113,7 +113,7 @@ test("an absent field says nothing, because the frontend deploys first", () => {
   // for an hour on 5 November.
   assert.equal(presetCoverage({}), null);
   assert.equal(presetCoverage({ coverage_status: "full" }), null);
-  assert.match(COMPONENT, /\{coverage \?/, "the badge renders without a number to put in it");
+  assert.match(COMPONENT, /\) : coverage \? \(/, "the badge renders without a number to put in it");
 });
 
 test("the total configured weight is the denominator, and it is the server's", () => {
