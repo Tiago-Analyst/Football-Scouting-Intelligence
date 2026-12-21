@@ -57,3 +57,30 @@ test("both languages explain it with both numbers", () => {
     assert.ok(g.detailReducedExplanation.includes("{minutes}") && g.detailReducedExplanation.includes("{recorded}"));
   }
 });
+
+test("unknown, zero and inconsistent recorded minutes", () => {
+  // Unknown (the provider said nothing): never a flag.
+  assert.equal(detailReduced(900, null), false);
+  // Zero recorded with minutes played: the provider described none of it.
+  assert.equal(detailReduced(900, 0), true);
+  // Recorded above played (17% of rows): more detail than football, not less.
+  assert.equal(detailReduced(900, 1000), false);
+  // The edges of the threshold.
+  assert.equal(detailReduced(450, 449), true);
+  assert.equal(detailReduced(450, 450), false);
+  assert.equal(detailReduced(449, 0), false);
+});
+
+test("shortlist rows resolve the limited-detail copy per player", () => {
+  const page = read("src/app/[lang]/shortlists/[id]/page.tsx");
+  assert.match(page, /detailReduced\(player\.minutes, player\.recorded_minutes\)/);
+  assert.match(page, /\`detail:\$\{player\.player_id\}\`/);
+  const row = read("src/components/shortlists/EntryRow.tsx");
+  assert.match(row, /sampleCopy\[\`detail:\$\{player\.player_id\}\`\] \?\? sampleCopy\[player\.sample_band\]/);
+});
+
+test("the recruitment row keeps its explanation, since the numbers are the point", () => {
+  const page = read("src/app/[lang]/recruitment/page.tsx");
+  const block = page.slice(page.indexOf("<SampleSizeBadge"), page.indexOf("<SampleSizeBadge") + 400);
+  assert.ok(!block.includes("showTooltip={false}"));
+});

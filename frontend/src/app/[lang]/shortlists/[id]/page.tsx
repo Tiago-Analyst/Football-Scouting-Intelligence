@@ -19,6 +19,8 @@ import { EmptyState } from "@/components/ui/States";
 import { getCurrentUser } from "@/lib/auth";
 import { MAX_COMPARE } from "@/lib/limits";
 import { getShortlistStatuses } from "@/lib/players";
+import { detailReduced } from "@/lib/sample";
+import type { PlayerSummary } from "@/types/api";
 import { getComparison, getShortlist } from "@/lib/shortlists";
 import type { ShortlistStatus } from "@/types/api";
 import { NOINDEX } from "@/lib/metadata";
@@ -101,7 +103,7 @@ export default async function ShortlistPage({
           entries={shortlist.entries}
           shortlistId={shortlistId}
           statuses={localisedStatuses(t, statuses)}
-          sampleCopy={sampleCopyByBand(t, f)}
+          sampleCopy={sampleCopyByBand(t, f, shortlist.entries)}
           roleLabels={t.glossary.roles}
           positionLabels={{ ...t.glossary.positions, ...t.glossary.providerPositions }}
           copy={{ ...t.shortlists.entries, row: t.shortlists.row }}
@@ -194,13 +196,30 @@ export default async function ShortlistPage({
  * Four strings rather than a lookup per row, because the rows cannot look
  * anything up: they render in the browser, where the dictionary does not go.
  */
-function sampleCopyByBand(t: Dictionary, f: Formatters) {
-  return Object.fromEntries(
+function sampleCopyByBand(
+  t: Dictionary,
+  f: Formatters,
+  entries: { player: PlayerSummary | null }[],
+) {
+  const copy = Object.fromEntries(
     (["very_low", "low", "developing", "established"] as const).map((band) => [
       band,
       sampleCopy(t, f, band),
     ]),
   );
+  // The limited-detail case carries two numbers that differ per player, so it
+  // is resolved here, once per player it applies to, and keyed by player.
+  for (const { player } of entries) {
+    if (!player || !detailReduced(player.minutes, player.recorded_minutes)) continue;
+    copy[`detail:${player.player_id}`] = sampleCopy(
+      t,
+      f,
+      player.sample_band,
+      player.minutes,
+      player.recorded_minutes,
+    );
+  }
+  return copy;
 }
 
 /**

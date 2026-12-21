@@ -598,7 +598,6 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
                                 band={candidate.player.sample_band}
                                 minutes={candidate.player.minutes}
                                 recordedMinutes={candidate.player.recorded_minutes}
-                                showTooltip={false}
                               />
                             ) : null}
                           </span>
