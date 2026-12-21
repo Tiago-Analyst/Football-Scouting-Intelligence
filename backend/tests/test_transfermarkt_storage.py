@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,7 @@ def bucket() -> Iterator[storage.Bucket]:
             aws_secret_access_key="test",  # moto accepts anything
         )
         client.create_bucket(Bucket="private")
-        yield storage.Bucket(client, "private")
+        yield storage.Bucket(client, "private", "pilot")
 
 
 def _publish(root: Path, version: str, content: str) -> None:
@@ -139,3 +140,55 @@ def test_missing_configuration_names_the_variables_only() -> None:
         storage.connect({"R2_BUCKET": "b", "R2_ACCESS_KEY_ID": "a-real-looking-value"})
     assert "R2_SECRET_ACCESS_KEY" in str(stopped.value)
     assert "a-real-looking-value" not in str(stopped.value)
+
+
+def test_a_pilot_version_cannot_reach_production(
+    bucket, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bucket.client.create_bucket(Bucket="live")
+    live = storage.Bucket(bucket.client, "live", "production")
+    _publish(tmp_path, "v1", "pilot data")
+
+    with pytest.raises(SystemExit, match="made for pilot"):
+        storage.push(live, tmp_path / "store")
+    assert live.names() == []
+
+    # A pilot machine pointed at the production bucket is stopped by its mark.
+    monkeypatch.setenv("TRANSFERMARKT_ENVIRONMENT", "production")
+    _publish(tmp_path / "prod", "p1", "production data")
+    storage.push(live, tmp_path / "prod" / "store")
+    pilot_on_live = storage.Bucket(bucket.client, "live", "pilot")
+    with pytest.raises(SystemExit, match="this bucket is for production"):
+        _pull(pilot_on_live, tmp_path / "there")
+    with pytest.raises(SystemExit, match="this bucket is for production"):
+        storage.push_run(pilot_on_live, tmp_path / "prod" / "release" / "p1")
+
+
+def test_an_unknown_environment_is_refused() -> None:
+    with pytest.raises(SystemExit, match="pilot or production"):
+        versions.environment({"TRANSFERMARKT_ENVIRONMENT": "prod"})
+
+
+def test_old_collections_expire_and_recent_ones_stay(bucket, tmp_path: Path) -> None:
+    for number in range(10):
+        run = tmp_path / f"run{number}"
+        run.mkdir()
+        (run / "report.json").write_text("{}", encoding="utf-8")
+        storage.push_run(bucket, run)
+    assert len(bucket.names("runs/")) == 10  # all recent
+
+    removed = storage.prune_runs(bucket, now=datetime.now(UTC) + timedelta(days=91))
+
+    assert len(removed) == 10 - storage.KEEP_RUNS
+    assert len(bucket.names("runs/")) == storage.KEEP_RUNS
+    assert bucket.names("runs/run9/")
+
+
+def test_the_workflow_loads_only_an_approved_production_version() -> None:
+    workflow = Path(__file__).parents[2] / ".github" / "workflows" / "pipeline.yml"
+    text = workflow.read_text(encoding="utf-8")
+
+    assert 'storage pull --version "$APPROVED_VERSION"' in text
+    assert "storage pull ;;" not in text
+    assert "TRANSFERMARKT_ENVIRONMENT: production" in text
+    assert "secrets.R2_PRODUCTION_BUCKET" in text

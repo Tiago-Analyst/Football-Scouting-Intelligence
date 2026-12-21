@@ -469,21 +469,28 @@ jobs:
           steps.preflight.outputs.database == 'true' &&
           steps.preflight.outputs.transfermarkt == 'true' &&
           steps.resolve_source.outputs.source == 'transfermarkt'
-        # `frozen` (the default) is the dcaribou snapshot. `versions` is the
-        # active version in private storage, and it never falls back: a failed
+        # `frozen` (the default) is the dcaribou snapshot. `versions` loads the
+        # one production version the owner approved by id, never whatever was
+        # pushed last, and never a pilot one. It does not fall back: a failed
         # pull fails the job. If the variable is lost after a version has been
         # published, the promotion refuses the older snapshot.
         id: dataset
         env:
           TRANSFERMARKT_SOURCE: ${{ vars.TRANSFERMARKT_SOURCE }}
+          APPROVED_VERSION: ${{ vars.TRANSFERMARKT_APPROVED_VERSION }}
+          TRANSFERMARKT_ENVIRONMENT: production
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_READ_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_READ_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_PRODUCTION_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_PRODUCTION_READ_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_PRODUCTION_READ_SECRET_ACCESS_KEY }}
         run: |
           case "${TRANSFERMARKT_SOURCE:-frozen}" in
             frozen) python -m pipelines.transfermarkt.download ;;
-            versions) python -m pipelines.transfermarkt.storage pull ;;
+            versions)
+              if [ -z "$APPROVED_VERSION" ]; then
+                echo "::error::TRANSFERMARKT_APPROVED_VERSION names no approved version"; exit 1
+              fi
+              python -m pipelines.transfermarkt.storage pull --version "$APPROVED_VERSION" ;;
             *) echo "::error::TRANSFERMARKT_SOURCE must be frozen or versions"; exit 1 ;;
           esac
 

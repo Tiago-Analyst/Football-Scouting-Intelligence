@@ -33,6 +33,18 @@ MANIFEST_COPY = "manifest.backup"  # not *.manifest.json, which .gitignore lets 
 KEEP_LAST, KEEP_MONTHS = 8, 12
 
 
+#: A version says where it was made, and storage never moves it across.
+ENVIRONMENTS = ("pilot", "production")
+
+
+def environment(env: dict[str, str] | None = None) -> str:
+    env = dict(os.environ) if env is None else env
+    value = env.get("TRANSFERMARKT_ENVIRONMENT") or "pilot"
+    if value not in ENVIRONMENTS:
+        raise SystemExit("TRANSFERMARKT_ENVIRONMENT must be pilot or production")
+    return value
+
+
 def digest(tables: Path) -> dict[str, str]:
     return {
         name: hashlib.sha256((tables / name).read_bytes()).hexdigest()
@@ -92,6 +104,7 @@ def _snapshot(store: Path, version: str, files_from: Path, manifest: dict, **det
             shutil.copyfile(files_from / name, staged / name)
     (staged / MANIFEST_COPY).write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     record = {
+        "environment": environment(),
         "manifest_sha256": hashlib.sha256((staged / MANIFEST_COPY).read_bytes()).hexdigest(),
         "id": version,
         "published_at": datetime.now(UTC).isoformat(),

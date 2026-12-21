@@ -31,10 +31,11 @@ jobs:
       - run: pip install -e "backend[pipelines]" transfermarkt-api==5.0.0
       - name: Start from the active version
         env: &r2
+          TRANSFERMARKT_ENVIRONMENT: production
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_WRITE_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_WRITE_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_PRODUCTION_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_PRODUCTION_WRITE_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_PRODUCTION_WRITE_SECRET_ACCESS_KEY }}
         run: python -m pipelines.transfermarkt.storage pull
       - name: Collect, merge and validate
         run: |

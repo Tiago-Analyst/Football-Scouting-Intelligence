@@ -86,6 +86,7 @@ CACHE_HOURS = 48
 #: A collection that returns less than this is partial and is not publishable.
 MIN_RETURNED_SHARE, MIN_CLUB_SHARE = 0.9, 0.75
 PILOT_RETURNED_SHARE = 0.95
+PILOT_CLUBS = REPO_ROOT / "config" / "transfermarkt_pilot_clubs.yaml"
 STALE_LOCK_HOURS = 12
 
 
@@ -650,7 +651,7 @@ def validate(base: Path, release: Path, bundle: dict) -> dict[str, Any]:
     if missing:
         warnings.append(f"{len(missing)} requested players were not returned; kept as they were")
     errors += partial(base, bundle, requested, fetched)
-    warnings += below_pilot_bar(base, bundle, requested, fetched)
+    warnings += below_pilot_bar(bundle, requested, fetched)
     errors += [
         f"players: record {pid} carries id {record.get('id')}"
         for pid, record in bundle.get("players", {}).items()
@@ -738,24 +739,30 @@ def partial(base: Path, bundle: dict, requested: set[str], fetched: set[str]) ->
     return found
 
 
-def below_pilot_bar(base: Path, bundle: dict, requested: set[str], fetched: set[str]) -> list[str]:
+def below_pilot_bar(bundle: dict, requested: set[str], fetched: set[str]) -> list[str]:
     """Publishable is not the same as good enough to pass the pilot.
 
-    `partial` blocks a release below 90% of players or 75% of clubs. The pilot
-    asks for 95% and every club, so this says when a week does not count.
+    `partial` blocks a release below 90% of players or 75% of the snapshot's club
+    count. The pilot asks for 95% and exactly the clubs listed for the season, so
+    this says when a week does not count.
     """
     found = []
     if requested and len(requested & fetched) < PILOT_RETURNED_SHARE * len(requested):
         found.append(f"pilot bar: under {PILOT_RETURNED_SHARE:.0%} of requested players returned")
-    _, clubs = read_table(base, "clubs")
+    listed = yaml.safe_load(PILOT_CLUBS.read_text(encoding="utf-8"))
+    season = str(bundle.get("season") or "")
     for comp, ids in bundle.get("comp_clubs", {}).items():
-        had = sum(
-            1
-            for club in clubs
-            if club.get("domestic_competition_id") == comp and club.get("last_season", "") >= "2025"
-        )
-        if len(ids) < had:
-            found.append(f"pilot bar: {comp} returned {len(ids)} clubs, the base has {had}")
+        expected = {str(c) for c in (listed.get("competitions") or {}).get(comp, [])}
+        if not expected or str(listed.get("season")) != season:
+            found.append(f"pilot bar: no expected club list for {comp} in season {season or '?'}")
+            continue
+        returned = {str(c) for c in ids}
+        for label, odd in (
+            ("is missing clubs", expected - returned),
+            ("returned unlisted clubs", returned - expected),
+        ):
+            if odd:
+                found.append(f"pilot bar: {comp} {label} {', '.join(sorted(odd))}")
     return found
 
 

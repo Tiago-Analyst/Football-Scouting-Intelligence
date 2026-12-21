@@ -1,0 +1,10 @@
+# Clubs that must be in each competition in the season under review.
+# Filled by a person from the league's official list, with Transfermarkt club ids,
+# before the pilot. While it is empty no week can pass the pilot bar.
+#
+# season: "2026"          # as the source names it
+# competitions:
+#   PO1: ["<club id>", ...]
+#   FI1: ["<club id>", ...]
+season: ""
+competitions: {}

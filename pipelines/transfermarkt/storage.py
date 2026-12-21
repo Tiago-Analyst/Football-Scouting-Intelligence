@@ -5,6 +5,9 @@
     <prefix>active.json      the version a pipeline must load
     <prefix>runs/<run>/      a collection waiting to be reviewed
 
+Pilot and production use separate buckets and separate tokens. Each bucket is
+marked with its environment on first use, and refuses the other one.
+
 A version is never overwritten, and every byte is checked against the hashes in
 its version.json on the way up and on the way down.
 
@@ -15,8 +18,9 @@ its version.json on the way up and on the way down.
     python -m pipelines.transfermarkt.storage push-run --run <run>
     python -m pipelines.transfermarkt.storage pull-run --run <run>
 
-Configuration comes from the environment (never from arguments): R2_ENDPOINT_URL,
-R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and optionally R2_PREFIX.
+Configuration comes from the environment (never from arguments):
+TRANSFERMARKT_ENVIRONMENT (pilot or production), R2_ENDPOINT_URL, R2_BUCKET,
+R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and optionally R2_PREFIX.
 `pull` and `list` work with a read-only token.
 """
 
@@ -31,20 +35,29 @@ import shutil
 import sys
 import tempfile
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from pipelines.transfermarkt import versions
 
-ENV = ("R2_ENDPOINT_URL", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")
+#: Collections kept for review: the newest ones, and anything recent.
+KEEP_RUNS, KEEP_RUN_DAYS = 8, 90
+ENV = (
+    "TRANSFERMARKT_ENVIRONMENT",
+    "R2_ENDPOINT_URL",
+    "R2_BUCKET",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+)
 #: Ids and file names read from the bucket become local paths: nothing else passes.
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 
 
 class Bucket:
-    def __init__(self, client: Any, name: str, prefix: str = "") -> None:
+    def __init__(self, client: Any, name: str, environment: str, prefix: str = "") -> None:
         self.client, self.name, self.prefix = client, name, prefix
+        self.environment = environment
 
     def get(self, key: str) -> bytes | None:
         try:
@@ -62,6 +75,16 @@ class Bucket:
             Bucket=self.name, Prefix=self.prefix + under
         )
         return [o["Key"][len(self.prefix) :] for page in pages for o in page.get("Contents", [])]
+
+    def modified(self, under: str = "") -> dict[str, datetime]:
+        pages = self.client.get_paginator("list_objects_v2").paginate(
+            Bucket=self.name, Prefix=self.prefix + under
+        )
+        return {
+            o["Key"][len(self.prefix) :]: o["LastModified"]
+            for page in pages
+            for o in page.get("Contents", [])
+        }
 
     def delete(self, key: str) -> None:
         self.client.delete_object(Bucket=self.name, Key=self.prefix + key)
@@ -88,7 +111,29 @@ def connect(env: dict[str, str] | None = None) -> Bucket:
             response_checksum_validation="when_required",
         ),
     )
-    return Bucket(client, env["R2_BUCKET"], env.get("R2_PREFIX", ""))
+    return Bucket(client, env["R2_BUCKET"], versions.environment(env), env.get("R2_PREFIX", ""))
+
+
+def guard(bucket: Bucket, *, mark: bool = False) -> None:
+    """Refuse a bucket that belongs to the other environment."""
+    held = bucket.get("environment.json")
+    if held is None:
+        if bucket.names("versions/") or bucket.names("runs/"):
+            raise SystemExit("this bucket has content but no environment mark")
+        if mark:
+            bucket.put("environment.json", json.dumps(bucket.environment).encode(), new=True)
+    elif json.loads(held) != bucket.environment:
+        raise SystemExit(
+            f"this bucket is for {json.loads(held)}, not {bucket.environment}; nothing was done"
+        )
+
+
+def _same_environment(bucket: Bucket, record: dict) -> None:
+    made = record.get("environment")
+    if made != bucket.environment:
+        raise SystemExit(
+            f"version {record['id']} was made for {made}, not {bucket.environment}; refused"
+        )
 
 
 def _sha(data: bytes) -> str:
@@ -133,6 +178,9 @@ def push(bucket: Bucket, store: Path) -> list[str]:
     active = versions.active(store)
     if active is None:
         raise SystemExit("nothing has been published locally")
+    for record in versions.available(store):
+        _same_environment(bucket, record)  # before anything is written
+    guard(bucket, mark=True)
     local, remote = _local_history(store), bucket.get("history.jsonl")
     if _events(local)[: len(_events(remote))] != _events(remote):
         raise SystemExit("the bucket has history this machine does not; pull first")
@@ -205,6 +253,7 @@ def download(bucket: Bucket, store: Path, version: str) -> None:
     if marker is None:
         raise SystemExit(f"no version {version} in the bucket")
     record = json.loads(marker)
+    _same_environment(bucket, record)
     expected = _expected(record)
     if target.exists():
         if any(_sha((target / n).read_bytes()) != h for n, h in expected.items()):
@@ -227,6 +276,7 @@ def pull(
     bucket: Bucket, store: Path, tables: Path, manifest: Path, version: str | None = None
 ) -> str:
     """Make the bucket's active version (or `version`) the local tables."""
+    guard(bucket)
     version = version or active_version(bucket)
     store.mkdir(parents=True, exist_ok=True)
     local, remote = _events(_local_history(store)), bucket.get("history.jsonl")
@@ -245,10 +295,32 @@ def pull(
 
 def push_run(bucket: Bucket, run: Path) -> int:
     """Upload a collection so it can be reviewed elsewhere. The cache stays behind."""
+    guard(bucket, mark=True)
     files = [p for p in run.rglob("*") if p.is_file() and "cache" not in p.relative_to(run).parts]
     for path in files:
         bucket.put(f"runs/{_safe(run.name)}/{path.relative_to(run).as_posix()}", path.read_bytes())
+    prune_runs(bucket)
     return len(files)
+
+
+def prune_runs(bucket: Bucket, now: datetime | None = None) -> list[str]:
+    """Drop collections older than KEEP_RUN_DAYS, always keeping the KEEP_RUNS newest.
+
+    Published data lives on in versions/; this is only the material reviewed.
+    """
+    newest: dict[str, datetime] = {}
+    keys: dict[str, list[str]] = {}
+    for key, at in bucket.modified("runs/").items():
+        name = key.split("/")[1]
+        keys.setdefault(name, []).append(key)
+        newest[name] = max(at, newest.get(name, at))
+    limit = (now or datetime.now(UTC)) - timedelta(days=KEEP_RUN_DAYS)
+    order = sorted(newest, key=lambda name: (newest[name], name))
+    removed = [name for name in order[:-KEEP_RUNS] if newest[name] < limit]
+    for name in removed:
+        for key in keys[name]:
+            bucket.delete(key)
+    return removed
 
 
 def pull_run(bucket: Bucket, store: Path, name: str) -> int:
@@ -264,7 +336,13 @@ def pull_run(bucket: Bucket, store: Path, name: str) -> int:
 
 def check(bucket: Bucket) -> None:
     """A full round trip with made-up bytes, under its own prefix, then cleaned up."""
-    scratch = Bucket(bucket.client, bucket.name, f"{bucket.prefix}_synthetic/{uuid.uuid4().hex}/")
+    guard(bucket)
+    scratch = Bucket(
+        bucket.client,
+        bucket.name,
+        bucket.environment,
+        f"{bucket.prefix}_synthetic/{uuid.uuid4().hex}/",
+    )
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         tables, manifest = root / "tables", root / "manifest.json"
@@ -273,6 +351,8 @@ def check(bucket: Bucket) -> None:
             (tables / f"{name}.csv.gz").write_bytes(f"synthetic {name}".encode())
         manifest.write_text("{}", encoding="utf-8")
         before = versions.digest(tables)
+        before_env = os.environ.get("TRANSFERMARKT_ENVIRONMENT")
+        os.environ["TRANSFERMARKT_ENVIRONMENT"] = bucket.environment
         try:
             versions.publish(root / "store", "synthetic", tables, tables, manifest, {})
             push(scratch, root / "store")
@@ -280,6 +360,10 @@ def check(bucket: Bucket) -> None:
             if versions.digest(root / "restored") != before:
                 raise SystemExit("the restored files differ from the uploaded ones")
         finally:
+            if before_env is None:
+                del os.environ["TRANSFERMARKT_ENVIRONMENT"]
+            else:
+                os.environ["TRANSFERMARKT_ENVIRONMENT"] = before_env
             for key in scratch.names():
                 scratch.delete(key)
 

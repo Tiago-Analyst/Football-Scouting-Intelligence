@@ -186,7 +186,9 @@ def test_merge_updates_adds_and_keeps_history(base: Path, tmp_path: Path) -> Non
     assert report["pilot"]["players_new"] == 1
     assert report["pilot"]["club_changes"] == 2
     # The base move upstream no longer lists is flagged, and stays.
-    assert report["warnings"] == ["transfers waiting for review: {'gone_upstream': 1}"]
+    assert [w for w in report["warnings"] if not w.startswith("pilot bar:")] == [
+        "transfers waiting for review: {'gone_upstream': 1}"
+    ]
     assert report["compare"]["players_changed"]["current_club_id"] == 2
     assert report["compare"]["players_changed"]["market_value_in_eur"] == 2  # not all rows
 
@@ -747,4 +749,30 @@ def test_a_week_below_the_pilot_bar_is_flagged_without_being_blocked(
     report = refresh.build(tmp_path / "run", base, bundle)
 
     assert report["errors"] == []
-    assert any(w.startswith("pilot bar:") for w in report["warnings"])
+    assert any("requested players" in w for w in report["warnings"])
+
+
+@pytest.mark.parametrize(
+    ("listed", "season", "expected"),
+    [
+        (["10", "11"], "2026", []),
+        (["10", "11", "12"], "2026", ["pilot bar: PO1 is missing clubs 12"]),
+        # Same number of clubs, but not the same clubs.
+        (
+            ["10", "12"],
+            "2026",
+            ["pilot bar: PO1 is missing clubs 12", "pilot bar: PO1 returned unlisted clubs 11"],
+        ),
+        (["10", "11"], "2025", ["pilot bar: no expected club list for PO1 in season 2026"]),
+        ([], "2026", ["pilot bar: no expected club list for PO1 in season 2026"]),
+    ],
+)
+def test_the_pilot_checks_which_clubs_answered_not_how_many(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listed, season, expected
+) -> None:
+    path = tmp_path / "clubs.yaml"
+    path.write_text(f'season: "{season}"\ncompetitions: {{PO1: {listed}}}\n', encoding="utf-8")
+    monkeypatch.setattr(refresh, "PILOT_CLUBS", path)
+    bundle = {"season": "2026", "comp_clubs": {"PO1": ["10", "11"]}}
+
+    assert refresh.below_pilot_bar(bundle, set(), set()) == expected
