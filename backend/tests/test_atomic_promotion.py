@@ -269,6 +269,67 @@ class TestTheSafetyChecks:
         )
 
 
+class TestAnOlderSnapshotIsRefused:
+    """A frozen download must not replace data collected after it was frozen."""
+
+    @staticmethod
+    def _counts(value: str, transfer: str):
+        from pipelines.load.promote import SchemaCounts
+
+        return SchemaCounts(
+            players=50_000,
+            player_seasons=8_701,
+            competitions=112,
+            latest_value=value,
+            latest_transfer=transfer,
+        )
+
+    @pytest.mark.parametrize(
+        ("value", "transfer", "refused"),
+        [
+            ("2026-12-01", "2026-12-20", 0),
+            ("2027-01-01", "2027-01-01", 0),
+            ("2026-08-27", "2026-12-20", 1),
+            ("2026-08-27", "2026-08-01", 2),
+            ("", "", 2),
+        ],
+    )
+    def test_dates_must_not_go_back(self, value: str, transfer: str, refused: int) -> None:
+        from pipelines.load.promote import check
+
+        reasons = check(self._counts("2026-12-01", "2026-12-20"), self._counts(value, transfer))
+        assert len(reasons) == refused
+        assert all("older snapshot" in reason for reason in reasons)
+
+
+class TestAPoorerSnapshotIsRefused:
+    """Same newest dates, but records production serves are gone."""
+
+    @pytest.mark.parametrize(
+        ("lost", "refused"),
+        [
+            ({}, False),
+            ({"lost_transfers": 50}, False),
+            ({"lost_transfers": 51}, True),
+            ({"lost_values": 1}, True),
+            ({"lost_players": 1}, True),
+        ],
+    )
+    def test_missing_records_stop_the_promotion(self, lost: dict, refused: bool) -> None:
+        from pipelines.load.promote import SchemaCounts, check
+
+        before = SchemaCounts(players=10, player_seasons=10, competitions=1, transfers=1_000)
+        staged = SchemaCounts(players=10, player_seasons=10, competitions=1, **lost)
+        assert bool(check(before, staged)) is refused
+
+    def test_the_comparison_runs_against_the_database(self) -> None:
+        from pipelines.load.promote import transfermarkt_losses
+
+        with get_engine().connect() as connection:
+            lost = transfermarkt_losses(connection)
+        assert set(lost) == {"lost_players", "lost_values", "lost_transfers"}
+
+
 class TestTheSwapItself:
     """Performed for real, then undone, on a marker row rather than the dataset."""
 
