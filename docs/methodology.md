@@ -683,3 +683,46 @@ Collected here so none of them depends on a reader finding the right page.
    [`config_availability.md`](config_availability.md) for which definitions
    that affects.
 8. `aerial_presence_score` is specified but undefined, and is not implemented.
+
+## Open points for a future methodology audit
+
+Found on 21 December 2026 while measuring a data refresh. Nothing has been
+changed; both behaviours are correct under the rules above and both make results
+jump for reasons unrelated to the player.
+
+Method: the analytical view was built twice from the same rows, changing only one
+player's position group (an attacking midfielder with 25 minutes, moved to
+winger). Data: local FootyStats load plus the Transfermarkt snapshot.
+
+### A. The 10-player threshold is a cliff
+
+A competition population below 10 is replaced by all competitions. It is counted
+per metric, not per position group.
+
+- Bundesliga wingers had 9 players with fouls committed per 90, so they were
+  ranked against all leagues (541). The move made it 10 and they were ranked
+  against the Bundesliga alone: one percentile went from 74.5 to 45.0, the
+  largest change being 29.5 points (9 players, one metric).
+- Of 122,492 percentiles, 21% use the all-leagues fallback and 5% sit in an own
+  league population of exactly 10, one departure away from switching.
+- There is no minutes floor: the 25-minute player counted towards the threshold.
+
+To evaluate: a gradual blend near the threshold; a minutes floor for membership
+of a population; showing which population produced each number.
+
+### B. The best role is chosen with no margin
+
+The best role is the one with the highest role-fit percentile. Three players who
+did not change position changed best role after that single move:
+
+| Player's case | Gap before | Why it flipped |
+|---|---|---|
+| winger, another league | 0.05 | the global distribution of the second role moved |
+| attacking midfielder, another league | 0.11 | the same |
+| attacking midfielder, same league | 0.64 | his group lost one player |
+
+Of 2,596 players with at least two roles, 166 (6%) have the top two within 1
+point and 41 within 0.2.
+
+To evaluate: presenting near-equal roles as equivalent; a margin before the best
+role changes.
