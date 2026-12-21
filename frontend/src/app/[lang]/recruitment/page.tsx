@@ -12,6 +12,7 @@ import { AppLink as Link } from "@/components/ui/AppLink";
 
 import { BlockedProfile } from "@/components/recruitment/BlockedProfile";
 import { ActivePreset, RolePresets } from "@/components/recruitment/RolePresets";
+import { presetStart } from "@/lib/weights";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -228,6 +229,19 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
     .map((key) => unavailable.get(key))
     .filter((score) => score !== undefined);
 
+  // The weights are the adapted start only while they ARE the start this role
+  // offered, number for number. Editing any of them, available or not, makes
+  // the profile the reader's own, and the page stops calling it the role's
+  // adaptation (and stops carrying the marker forward in the form).
+  const scoreKeys = SCORES.map((score) => score.key);
+  const offered = activePreset ? presetStart(activePreset, scoreKeys) : null;
+  const adaptedStart =
+    first(params.adapted) === "1" &&
+    blockedNow.length === 0 &&
+    offered?.kind === "ready" &&
+    offered.adapted &&
+    scoreKeys.every((key) => (weights[key] ?? 0) === (offered.weights[key] ?? 0));
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -244,6 +258,7 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
         >
           <input type="hidden" name="submitted" value="1" />
           {activeKey ? <input type="hidden" name="preset" value={activeKey} /> : null}
+          {adaptedStart ? <input type="hidden" name="adapted" value="1" /> : null}
 
           {/* The form is already in this order; saying so costs one line and
               saves somebody working it out from four unlabelled sections. */}
@@ -255,7 +270,13 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
             activeKey={activeKey}
           />
 
-          {activePreset ? <ActivePreset preset={activePreset} /> : null}
+          {activePreset ? (
+            <ActivePreset
+              preset={activePreset}
+              scoreKeys={SCORES.map((score) => score.key)}
+              adapted={adaptedStart}
+            />
+          ) : null}
 
           {/* The warning and the button move together, which they cannot do
               from the server: the weights are plain form inputs, so a reader
@@ -478,6 +499,11 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
                ones the empty states used; the space now says what is being
                asked. */
             <LiveBrief
+              /* Remounted when the server sends a different brief. The component
+                 keeps the first one it was given, so choosing another role by
+                 soft navigation left the previous role's weights on screen
+                 beside the new role's name. */
+              key={JSON.stringify(brief)}
               formId="recruitment-brief-form"
               initial={brief}
               scores={briefScores}
@@ -545,6 +571,17 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
                 </p>
                 {results.is_mock ? <Badge tone="warning">{t.recruitment.results.demoData}</Badge> : null}
               </div>
+
+              {/* Players inside the filters who lack a requested score are left
+                  out of the ranking, so the count says how many, rather than
+                  letting "players match" read as everybody. */}
+              {results.considered > results.total ? (
+                <p className="-mt-3 text-[11px] leading-relaxed text-subtle">
+                  {t.recruitment.results.notRanked
+                    .replace("{unscored}", f.count(results.considered - results.total))
+                    .replace("{considered}", f.count(results.considered))}
+                </p>
+              ) : null}
 
               {results.unavailable_scores.length > 0 ? (
                 <Callout tone="warning" title={t.recruitment.results.partialTitle}>

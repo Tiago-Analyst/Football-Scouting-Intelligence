@@ -1,8 +1,9 @@
 import { roleLabel } from "@/components/player/RoleName";
 import { AppLink as Link } from "@/components/ui/AppLink";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { componentName } from "@/i18n/metricNames";
 import { presetCoverage } from "@/lib/presetCoverage";
+import { presetStart } from "@/lib/weights";
 
 import type { RolePreset } from "@/types/api";
 
@@ -40,13 +41,25 @@ import type { RolePreset } from "@/types/api";
  */
 const GROUP_ORDER = ["GK", "CB", "FB_WB", "DM", "CM", "AM", "WINGER", "FORWARD"];
 
-function presetHref(preset: RolePreset, scoreKeys: string[]): string {
+/**
+ * The link a role opens. `adapted` is the start the data can answer; without
+ * it the link carries the role's own weights, as every link did before, so a
+ * bookmark or a shared URL keeps meaning what it meant.
+ */
+function scoreLabel(t: Dictionary, key: string): string {
+  return t.glossary.scores[key as keyof typeof t.glossary.scores]?.label ?? key;
+}
+
+export function presetHref(preset: RolePreset, scoreKeys: string[], adapted: boolean): string {
   const params = new URLSearchParams();
   params.set("preset", preset.key);
+  const start = adapted ? presetStart(preset, scoreKeys) : null;
+  const weights = start?.kind === "ready" ? start.weights : preset.weights;
   for (const key of scoreKeys) {
-    params.set(key, String(preset.weights[key] ?? 0));
+    params.set(key, String(weights[key] ?? 0));
   }
   params.set("position_group", preset.position_groups[0]);
+  if (start?.kind === "ready" && start.adapted) params.set("adapted", "1");
   return `/recruitment?${params.toString()}`;
 }
 
@@ -115,6 +128,29 @@ export async function RolePresets({
                    Informational only: nothing is hidden, nothing is adapted,
                    and the role's own definition is untouched. */
                 const coverage = presetCoverage(preset);
+                const start = presetStart(preset, scoreKeys);
+                if (start.kind === "unavailable") {
+                  /* Visible and not a link. Hiding it would say the role does
+                     not exist; linking it would open a different role under
+                     the same name. The reason is the dimension the role is
+                     built on, named in the reader's language. */
+                  return (
+                    <li key={preset.key} className="leading-tight">
+                      <span className="cursor-not-allowed text-xs text-subtle">
+                        {roleLabel(t, preset.key)}
+                      </span>
+                      <span className="mt-0.5 block text-[10px] leading-snug text-warning">
+                        {start.reason === "lost-share"
+                          ? t.components.presets.unavailableLostShare
+                          : t.components.presets.unavailableReason.replace(
+                              "{score}",
+                              t.glossary.scores[start.defining as keyof typeof t.glossary.scores]
+                                ?.label ?? start.defining,
+                            )}
+                      </span>
+                    </li>
+                  );
+                }
                 return (
                   /* Stacked, not side by side. The builder's panel is about
                      230px wide at 1440px, so a badge beside the name pushed
@@ -123,7 +159,7 @@ export async function RolePresets({
                      number was added. The number is secondary to the name. */
                   <li key={preset.key} className="leading-tight">
                     <Link
-                      href={presetHref(preset, scoreKeys)}
+                      href={presetHref(preset, scoreKeys, true)}
                       className={
                         preset.key === activeKey
                           ? "text-xs font-medium text-accent"
@@ -132,7 +168,14 @@ export async function RolePresets({
                     >
                       {roleLabel(t, preset.key)}
                     </Link>
-                    {coverage ? (
+                    {start.singleDimension ? (
+                      <span className="mt-0.5 block text-[10px] leading-snug text-warning">
+                        {t.components.presets.singleDimensionList.replace(
+                          "{score}",
+                          scoreLabel(t, Object.keys(start.weights).find((k) => start.weights[k] > 0) ?? ""),
+                        )}
+                      </span>
+                    ) : coverage ? (
                       <span
                         className={
                           coverage.tone === "minimal"
@@ -141,7 +184,7 @@ export async function RolePresets({
                         }
                       >
                         {(coverage.needsAdaptation
-                          ? t.components.presets.measurableAdapt
+                          ? t.components.presets.measurableAdapted
                           : t.components.presets.measurable
                         ).replace("{pct}", String(coverage.pct))}
                       </span>
@@ -166,13 +209,27 @@ export async function RolePresets({
  * would invent an emphasis the role never had. Saying which, here, is the
  * difference between a translation and a silent substitution.
  */
-export async function ActivePreset({ preset }: { preset: RolePreset }) {
+export async function ActivePreset({
+  preset,
+  scoreKeys,
+  adapted,
+}: {
+  preset: RolePreset;
+  scoreKeys: string[];
+  /** The weights on the page are the adapted start this role offered. */
+  adapted: boolean;
+}) {
   const t = await getDictionary();
   /* The same derivation the list above uses, so the badge a reader saw before
      the click and the badge they see after it cannot disagree. This panel used
      to round and threshold the number itself; two copies of that arithmetic is
      how one page comes to state two percentages for one preset. */
   const coverage = presetCoverage(preset);
+  const start = presetStart(preset, scoreKeys);
+  const single =
+    adapted && start.kind === "ready" && start.singleDimension
+      ? scoreLabel(t, Object.keys(start.weights).find((k) => start.weights[k] > 0) ?? "")
+      : null;
   return (
     <div className="rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <p className="flex flex-wrap items-baseline gap-2 text-xs font-medium">
@@ -186,10 +243,43 @@ export async function ActivePreset({ preset }: { preset: RolePreset }) {
                 : "rounded-full bg-surface-3 px-2 py-0.5 text-[10px] font-medium text-subtle"
             }
           >
-            {t.components.presets.measurableAdapt.replace("{pct}", String(coverage.pct))}
+            {(adapted
+              ? t.components.presets.measurableAdapted
+              : t.components.presets.measurableAdapt
+            ).replace("{pct}", String(coverage.pct))}
           </span>
         ) : null}
       </p>
+      {/* Said once, here, and only when the weights really are the adapted
+          start: the reader who typed over them has left it. The way back to the
+          role's own weights is a link, so adapting is never a one-way door. */}
+      {single ? (
+        <p className="mt-2 text-[11px] leading-relaxed text-warning">
+          {t.components.presets.singleDimensionNote
+            .replace(/\{score\}/g, single)
+            .replace("{role}", roleLabel(t, preset.key))}
+        </p>
+      ) : null}
+      {adapted ? (
+        <p className="mt-2 text-[11px] leading-relaxed text-subtle">
+          {t.components.presets.adaptedNote.replace(
+            "{scores}",
+            preset.unavailable_scores
+              .map(
+                (score) =>
+                  t.glossary.scores[score.key as keyof typeof t.glossary.scores]?.label ??
+                  score.label,
+              )
+              .join(", "),
+          )}{" "}
+          <Link
+            href={presetHref(preset, scoreKeys, false)}
+            className="text-accent underline-offset-2 hover:underline"
+          >
+            {t.components.presets.viewOriginal}
+          </Link>
+        </p>
+      ) : null}
       {/* The role's own description, caveat and shortfall note all arrived
           as English prose the backend composed. `glossary.roleCaveats` had
           every caveat in both languages already, unused; the descriptions
@@ -209,7 +299,7 @@ export async function ActivePreset({ preset }: { preset: RolePreset }) {
           produced, and why, is said beside the button that answers it, in the
           form's own warning: the same sentences used to be printed here and
           there, one under the other, in a column about 230px wide. */}
-      {preset.unavailable_scores.length > 0 && preset.coverage_note ? (
+      {!adapted && preset.unavailable_scores.length > 0 && preset.coverage_note ? (
         <p className="mt-2 text-[11px] leading-relaxed text-subtle">
           {/* Composed here from the same two numbers the API used, rather
               than printing its sentence: the note names the role, and the
