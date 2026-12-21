@@ -46,7 +46,9 @@
     "activeCount": "{count} set",
     "activeCountOne": "{count} set",
     "mixedRoles": "Each score here is for that player's own best role, and roles are weighted differently, so scores from different roles are not directly comparable. Choose a role under “{filter}” to compare like with like.",
-    "evidenceInert":"Every player on this page already carries full evidence weight, so no figure was adjusted and the ranked column repeats “{raw}”. The adjustment applies below 900 minutes.",
+    "evidenceInert": "Every player on this page already carries full evidence weight, so no figure was adjusted and the ranked column repeats “{raw}”. The adjustment applies below 900 minutes.",
+    "sortHint": "Automatic: with a role chosen, the adjusted order; otherwise minutes. Adjusted pulls a figure from few minutes toward the average, so a 100 from 6 minutes does not outrank a 90 from 2,000. Raw ignores minutes. Nobody is removed from the list.",
+    "sortAuto": "Automatic (recommended)",
     "sorts": {
       "minutes": "Minutes played",
       "role_score": "Role fit (raw)",

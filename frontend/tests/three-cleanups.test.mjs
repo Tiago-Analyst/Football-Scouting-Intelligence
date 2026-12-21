@@ -81,7 +81,7 @@ test("the sorts are exactly as before and still reach the API", () => {
     },
   );
   // The sort comes from the URL and is handed on unmapped and unchanged.
-  assert.match(search, /sort: first\(params\.sort\) \?\? "minutes"/);
+  assert.match(search, /sort: first\(params\.sort\) \?\? defaultSort/);
   for (const lang of ["en", "pt"]) {
     const sorts = Object.keys(dict(lang, "players").filters.sorts);
     assert.ok(sorts.includes("role_score") && sorts.includes("role_score_ranked"), lang);

@@ -46,7 +46,9 @@
     "activeCount": "{count} definidos",
     "activeCountOne": "{count} definido",
     "mixedRoles": "Cada valor é o da melhor função desse jogador, e as funções têm pesos diferentes, pelo que valores de funções diferentes não são diretamente comparáveis. Escolha uma função em «{filter}» para comparar o que é comparável.",
-    "evidenceInert":"Todos os jogadores desta página já têm peso total de evidência, pelo que nenhum valor foi ajustado e a coluna ordenada repete «{raw}». O ajuste aplica-se abaixo dos 900 minutos.",
+    "evidenceInert": "Todos os jogadores desta página já têm peso total de evidência, pelo que nenhum valor foi ajustado e a coluna ordenada repete «{raw}». O ajuste aplica-se abaixo dos 900 minutos.",
+    "sortHint": "Automática: com uma função escolhida, usa a ordem ajustada; sem função, os minutos. A ajustada aproxima da média quem tem poucos minutos, para que um 100 em 6 minutos não passe à frente de um 90 em 2 000. A bruta ignora os minutos. Ninguém sai da lista.",
+    "sortAuto": "Automática (recomendada)",
     "sorts": {
       "minutes": "Minutos jogados",
       "role_score": "Adequação à função (bruta)",
