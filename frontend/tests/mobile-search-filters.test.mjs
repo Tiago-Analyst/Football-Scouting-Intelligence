@@ -70,7 +70,7 @@ test("a folded form still says how many filters are set", () => {
   ]) {
     assert.ok(count.slice(0, 700).includes(`filters.${key}`), `${key} is not counted`);
   }
-  assert.match(count.slice(0, 900), /filters\.sort !== "minutes"/);
+  assert.match(count.slice(0, 900), /filters\.sort !== defaultSort/);
 });
 
 test("the table says there is more to the side, on a phone only", () => {

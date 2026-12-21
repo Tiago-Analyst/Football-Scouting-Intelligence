@@ -46,8 +46,8 @@ const PAGE_SIZE = 25;
 /** Sort values, in display order. The words live in the dictionary. */
 const SORTS = [
   "minutes",
-  "role_score",
   "role_score_ranked",
+  "role_score",
   "market_value",
   "age",
   "name",
@@ -63,6 +63,13 @@ function first(value: string | string[] | undefined): string | undefined {
 
 export default async function PlayerSearchPage(props: PageProps<"/[lang]/players">) {
   const params = await props.searchParams;
+
+  // With a role chosen every row is scored for the same role, so the order that
+  // does not let a 100 from six minutes lead is the right default. Without one,
+  // each row's score belongs to a different role and the scores share no scale,
+  // so minutes stays the neutral order. A sort in the URL always wins, which
+  // keeps every existing link as it was.
+  const defaultSort = first(params.role) ? "role_score_ranked" : "minutes";
 
   const filters = {
     search: first(params.search),
@@ -83,7 +90,7 @@ export default async function PlayerSearchPage(props: PageProps<"/[lang]/players
     sample_band: first(params.sample_band),
     market_value_max: first(params.market_value_max),
     contract_within_months: first(params.contract_within_months),
-    sort: first(params.sort) ?? "minutes",
+    sort: first(params.sort) ?? defaultSort,
   };
   // How many filters are set, for the folded form on a phone. The sort is
   // counted only when it is not the default, because that is what changes the
@@ -100,7 +107,7 @@ export default async function PlayerSearchPage(props: PageProps<"/[lang]/players
       filters.sample_band,
       filters.market_value_max,
       filters.contract_within_months,
-    ].filter(Boolean).length + (filters.sort !== "minutes" ? 1 : 0);
+    ].filter(Boolean).length + (filters.sort !== defaultSort ? 1 : 0);
   /**
    * A URL cannot ask for a page that is not there.
    *
@@ -596,13 +603,21 @@ export default async function PlayerSearchPage(props: PageProps<"/[lang]/players
               }
               htmlFor="sort"
             >
-              <Select id="sort" name="sort" defaultValue={filters.sort}>
+              {/* An empty value is "automatic": the form then sends no sort, so the
+                  default above applies. Without it the select always submitted
+                  one, and choosing a role in the form could never reach the
+                  evidence-adjusted order. */}
+              <Select id="sort" name="sort" defaultValue={first(params.sort) ?? ""}>
+                <option value="">{t.players.filters.sortAuto}</option>
                 {SORTS.map((value) => (
                   <option key={value} value={value}>
                     {t.players.filters.sorts[value]}
                   </option>
                 ))}
               </Select>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-subtle">
+                {t.players.filters.sortHint}
+              </p>
             </Field>
 
             <button

@@ -113,7 +113,7 @@ test("an absent field says nothing, because the frontend deploys first", () => {
   // for an hour on 5 November.
   assert.equal(presetCoverage({}), null);
   assert.equal(presetCoverage({ coverage_status: "full" }), null);
-  assert.match(COMPONENT, /\{coverage \?/, "the badge renders without a number to put in it");
+  assert.match(COMPONENT, /\) : coverage \? \(/, "the badge renders without a number to put in it");
 });
 
 test("the total configured weight is the denominator, and it is the server's", () => {
@@ -154,13 +154,17 @@ test("the label never calls a partially measurable role invalid", () => {
   }
 });
 
-test("showing the number adapts nothing", () => {
-  // The guarantee the brief asked for twice. A preset link is still the eight
-  // weights the role defines, including the ones this dataset cannot measure,
-  // and the adaptation still happens only on an explicit click elsewhere.
-  assert.match(COMPONENT, /preset\.weights\[key\] \?\? 0/, "the link stopped carrying the role's own weights");
+test("showing the number adapts nothing; choosing the role opens a labelled start", () => {
+  // Showing the percentage changes no weight. What changed on 21 December 2026
+  // is what a role's link opens: the start the data can answer, marked
+  // `adapted=1`, with the role's own weights one link away. The link without
+  // the marker still carries every weight the role defines, including the ones
+  // this dataset cannot measure, so an old bookmark means what it always meant.
+  assert.match(COMPONENT, /weights\[key\] \?\? 0/, "the link stopped carrying every score");
+  assert.match(COMPONENT, /presetHref\(preset, scoreKeys, true\)/, "the list no longer opens the adapted start");
+  assert.match(COMPONENT, /presetHref\(preset, scoreKeys, false\)/, "the way back to the original weights is gone");
+  assert.match(COMPONENT, /params\.set\("adapted", "1"\)/, "an adapted start is not marked");
   const code = COMPONENT.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-  assert.ok(!/adaptWeights/.test(code), "the preset list adapts weights");
   assert.ok(
     !/measurable_pct[^\n]*\?\s*0/.test(code),
     "an absent coverage is being read as a weight",

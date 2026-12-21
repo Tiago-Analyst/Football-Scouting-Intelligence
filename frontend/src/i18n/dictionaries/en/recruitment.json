@@ -42,6 +42,7 @@
   },
   "results": {
     "matching": "players match · showing the top {shown}",
+    "notRanked": "{unscored} of {considered} players within the filters have no score on every requested dimension, so they are not ranked here.",
     "demoData": "Demo data",
     "partialTitle": "Part of this profile cannot be scored",
     "crossLeagueTitle": "Cross-league comparison",

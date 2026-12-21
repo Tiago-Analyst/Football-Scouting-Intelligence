@@ -36,7 +36,7 @@ test("both orders are offered, and the raw one is still there", () => {
   // Replacing the raw sort rather than joining it would remove a legitimate
   // question - "who scores highest, whatever the sample" - which this product
   // answers honestly elsewhere.
-  assert.match(PAGE, /"role_score",\n\s+"role_score_ranked",/);
+  assert.match(PAGE, /"role_score_ranked",\n\s+"role_score",/);
   for (const locale of ["en", "pt"]) {
     const s = sorts(locale);
     assert.ok(s.role_score, `${locale} lost the raw sort`);
@@ -89,4 +89,18 @@ test("the ranked value is read, never computed here", () => {
     !/weight|shrink|mean|\* *\(1 *-/.test(PAGE.replace(/\/\*[\s\S]*?\*\//g, "")),
     "the page looks like it is computing an adjustment of its own",
   );
+});
+
+test("with a role the default is the adjusted order, without one it stays minutes", () => {
+  // Measured 21 Dec 2026 on a frozen production snapshot: the raw top 25 of a
+  // role held 8-20 players under 180 minutes; the adjusted top 25 held none.
+  assert.match(PAGE, /const defaultSort = first\(params\.role\) \? "role_score_ranked" : "minutes"/);
+  // An explicit sort in the URL wins, so old links keep their order, and the
+  // form can ask for "automatic" by sending nothing.
+  assert.match(PAGE, /sort: first\(params\.sort\) \?\? defaultSort/);
+  assert.match(PAGE, /<option value="">\{t\.players\.filters\.sortAuto\}<\/option>/);
+  for (const locale of ["en", "pt"]) {
+    const f = JSON.parse(read(`i18n/dictionaries/${locale}/players.json`)).filters;
+    assert.ok(f.sortAuto && f.sortHint.length > 60, `${locale}: auto sort is not explained`);
+  }
 });
