@@ -121,6 +121,8 @@
     "very_low": "Um valor por 90 minutos com tão pouco futebol aproxima-se de um único lance multiplicado. Leia-o como o que aconteceu, não como um ritmo que o jogador sustenta."
   },
   "sampleMinutes": " Este jogador tem {minutes} minutos.",
+  "detailReduced": "Detalhe reduzido",
+  "detailReducedExplanation": "{minutes} minutos jogados, mas as estatísticas detalhadas do fornecedor descrevem apenas {recorded}. Os valores por 90 minutos construídos a partir do detalhe assentam nessa quantidade menor.",
   "sampleTooltipLabel": "O que significa \"{label}\"?",
   "metrics": {
     "completed_passes_per90": "Passes completos /90",

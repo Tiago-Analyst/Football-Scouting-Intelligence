@@ -121,6 +121,8 @@
     "very_low": "A per-90 from this little football is close to a single passage of play multiplied up. Read it as what happened, not as a rate the player sustains."
   },
   "sampleMinutes": " This player has {minutes} minutes.",
+  "detailReduced": "Limited detail",
+  "detailReducedExplanation": "{minutes} minutes played, but the provider's detailed statistics describe only {recorded} of them. Per-90 figures built from detail rest on that smaller amount.",
   "sampleTooltipLabel": "What does \"{label}\" mean?",
   "metrics": {
     "completed_passes_per90": "Completed passes /90",

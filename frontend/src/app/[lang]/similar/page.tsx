@@ -4,6 +4,7 @@ import { SeasonCompetition } from "@/components/player/SeasonCompetition";
 
 import { apiMessage } from "@/components/player/ApiMessage";
 import { PlayerLine } from "@/components/player/PlayerLine";
+import { SampleSizeBadge } from "@/components/ui/SampleSizeBadge";
 import { playerLine } from "@/lib/playerLine";
 import { positionName } from "@/components/player/PositionName";
 import { RoleName } from "@/components/player/RoleName";
@@ -341,6 +342,15 @@ export default async function SimilarPlayersPage(props: PageProps<"/[lang]/simil
                           >
                             {entry.player.name}
                           </Link>
+                          {entry.player.minutes !== null ? (
+                            <span className="mt-0.5 flex items-center gap-1">
+                              <SampleSizeBadge
+                                band={entry.player.sample_band}
+                                minutes={entry.player.minutes}
+                                recordedMinutes={entry.player.recorded_minutes}
+                              />
+                            </span>
+                          ) : null}
                           {!entry.comparable_strength ? (
                             /* The badge, not the name, was setting this
                                column's width: "Força de perfil diferente" is

@@ -384,6 +384,7 @@ export default async function ReplacementsPage(props: PageProps<"/[lang]/replace
                               <SampleSizeBadge
                                 band={entry.player.sample_band}
                                 minutes={entry.player.minutes}
+                                recordedMinutes={entry.player.recorded_minutes}
                                 showTooltip={false}
                               />
                             </span>

@@ -240,7 +240,7 @@ export default async function PlayerProfilePage(props: PageProps<"/[lang]/player
         actions={
           <>
             {player.is_mock ? <Badge tone="warning">{t.profile.demoData}</Badge> : null}
-            <SampleSizeBadge band={player.sample_band} minutes={player.minutes} />
+            <SampleSizeBadge band={player.sample_band} minutes={player.minutes} recordedMinutes={player.recorded_minutes} />
             <SaveToShortlist
               playerId={player.player_id}
               playerName={player.name}

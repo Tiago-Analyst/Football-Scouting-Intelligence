@@ -11,6 +11,8 @@ export interface SampleCopy {
   minutesSentence: string;
   /** The tooltip trigger's accessible name. */
   tooltipLabel: string;
+  /** The minutes played are enough but the detailed statistics cover little of them. */
+  detail?: boolean;
 }
 
 /**
@@ -37,11 +39,11 @@ export function SampleSizeBadgeView({
 }) {
   // An established sample gets no badge: a badge on every row is a badge
   // nobody reads.
-  if (band === "established") return null;
+  if (band === "established" && !copy.detail) return null;
 
   return (
     <span className="inline-flex items-center gap-1">
-      <Badge tone={SAMPLE_TONE[band] === "warning" ? "warning" : "neutral"}>{copy.label}</Badge>
+      <Badge tone={copy.detail || SAMPLE_TONE[band] === "warning" ? "warning" : "neutral"}>{copy.label}</Badge>
       {showTooltip ? (
         <Tooltip label={copy.tooltipLabel}>
           {copy.explanation}
