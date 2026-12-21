@@ -108,3 +108,70 @@ export function adaptWeights(entries: Weight[]): Adaptation {
 export function totalWeight(entries: Weight[]): number {
   return entries.reduce((sum, entry) => sum + entry.weight, 0);
 }
+
+/**
+ * Where a named role can start from, given what this load can measure.
+ *
+ * A preset link used to carry the role's own weights, unavailable ones
+ * included, so thirteen of fourteen roles opened on a profile that ranks nobody
+ * and needed a second click to adapt. Choosing a role is itself the reader's
+ * request to search for that role, so the adapted start is what the link now
+ * opens - labelled as adapted, with the original weights one link away.
+ *
+ * WHEN THE ROLE CANNOT START AT ALL
+ *
+ * When the dimension that carries most of the role's weight is one this load
+ * cannot produce, what is left is a different role under the same name:
+ * ball-playing centre-back without ball progression is a defensive centre-back.
+ * Those are shown, disabled, with the reason. The rule is the one dimension with
+ * the largest weight, not a share of the total: a share cannot tell "lost a
+ * secondary emphasis" from "lost the defining one".
+ */
+export type PresetStart =
+  | {
+      kind: "ready";
+      weights: Record<string, number>;
+      adapted: boolean;
+      /** Unavailable dimensions the role weighted, with the weight each held. */
+      removed: { key: string; weight: number }[];
+    }
+  | { kind: "unavailable"; defining: string };
+
+/** The dimension with the largest weight; the first one listed wins a tie. */
+export function definingScore(weights: Record<string, number>): string | null {
+  let best: string | null = null;
+  for (const [key, weight] of Object.entries(weights)) {
+    if (weight > 0 && (best === null || weight > weights[best])) best = key;
+  }
+  return best;
+}
+
+export function presetStart(
+  preset: { weights: Record<string, number>; unavailable_scores: { key: string }[] },
+  scoreKeys: string[],
+): PresetStart {
+  const blocked = new Set(preset.unavailable_scores.map((score) => score.key));
+  const defining = definingScore(preset.weights);
+  if (defining !== null && blocked.has(defining)) return { kind: "unavailable", defining };
+
+  const entries = scoreKeys.map((key) => ({
+    key,
+    weight: preset.weights[key] ?? 0,
+    available: !blocked.has(key),
+  }));
+  const original = Object.fromEntries(entries.map((entry) => [entry.key, entry.weight]));
+  const result = adaptWeights(entries);
+  if (!result.ok) {
+    return result.reason === "nothing-to-adapt"
+      ? { kind: "ready", weights: original, adapted: false, removed: [] }
+      : { kind: "unavailable", defining: defining ?? "" };
+  }
+  return {
+    kind: "ready",
+    weights: Object.fromEntries(result.weights),
+    adapted: true,
+    removed: entries
+      .filter((entry) => !entry.available && entry.weight > 0)
+      .map((entry) => ({ key: entry.key, weight: entry.weight })),
+  };
+}

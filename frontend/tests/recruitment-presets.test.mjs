@@ -24,7 +24,7 @@ test("a preset link carries every score, including the ones it does not use", ()
   // `?? 0` is the whole guarantee: the loop runs over the form's own keys,
   // not over the preset's.
   assert.match(presets, /for \(const key of scoreKeys\)/);
-  assert.match(presets, /preset\.weights\[key\] \?\? 0/);
+  assert.match(presets, /weights\[key\] \?\? 0/);
   assert.match(page, /scoreKeys=\{SCORES\.map\(\(score\) => score\.key\)\}/);
 });
 

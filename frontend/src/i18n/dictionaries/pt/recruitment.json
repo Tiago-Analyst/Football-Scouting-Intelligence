@@ -42,6 +42,7 @@
   },
   "results": {
     "matching": "jogadores correspondem · a mostrar os {shown} melhores",
+    "notRanked": "{unscored} de {considered} jogadores dentro dos filtros não têm todas as pontuações pedidas, pelo que não estão ordenados aqui.",
     "demoData": "Dados de demonstração",
     "partialTitle": "Parte deste perfil não pode ser pontuada",
     "crossLeagueTitle": "Comparação entre ligas",
