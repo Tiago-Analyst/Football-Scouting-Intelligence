@@ -494,6 +494,9 @@ class PlayerSummary(BaseModel):
     context_note: Message | None = None
     nationality: str | None
     minutes: int | None
+    #: Minutes the provider's detailed counts describe, which can be fewer than
+    #: `minutes`. Absent when the provider said nothing, which is not nought.
+    recorded_minutes: int | None = None
     sample_band: str
     market_value_eur: int | None
     contract_expires: date | None

@@ -444,6 +444,8 @@ export interface PlayerSummary {
   context_note?: ApiMessage | null;
   nationality: string | null;
   minutes: number | null;
+  /** Minutes the provider's detailed counts describe; can be fewer than `minutes`. */
+  recorded_minutes?: number | null;
   sample_band: SampleBand;
   market_value_eur: number | null;
   contract_expires: string | null;

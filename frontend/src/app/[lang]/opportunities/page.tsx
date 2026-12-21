@@ -327,6 +327,7 @@ export default async function OpportunitiesPage(props: PageProps<"/[lang]/opport
                                 <SampleSizeBadge
                                   band={entry.player.sample_band}
                                   minutes={entry.player.minutes}
+                                  recordedMinutes={entry.player.recorded_minutes}
                                 />
                               </span>
                             ) : null}

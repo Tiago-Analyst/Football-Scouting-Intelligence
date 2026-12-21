@@ -64,3 +64,30 @@ export const SAMPLE_SHORT_EXPLANATION: Record<SampleBand, string> = {
   very_low:
     "A per-90 from this little football is close to a single passage of play multiplied up. Read it as what happened, not as a rate the player sustains.",
 };
+
+/**
+ * Where a figure starts to read as provisional, in minutes.
+ *
+ * shortcut: 450 is an initial presentation threshold, not a reliability
+ * guarantee. A rate at 450 minutes still moves with one good match. Revisit
+ * when the reference set has been rated by people.
+ */
+export const PROVISIONAL_MINUTES = 450;
+
+/**
+ * Whether the detailed statistics describe far less football than was played.
+ *
+ * This is a different fact from a short sample: a player can have 2,000
+ * minutes played and a provider feed that describes 300 of them. Only
+ * meaningful when the provider said how much it recorded; silence is not
+ * nought, so a missing figure never triggers it.
+ */
+export function detailReduced(
+  minutes: number | null | undefined,
+  recordedMinutes: number | null | undefined,
+): boolean {
+  if (minutes === null || minutes === undefined || recordedMinutes === null || recordedMinutes === undefined) {
+    return false;
+  }
+  return minutes >= PROVISIONAL_MINUTES && recordedMinutes < PROVISIONAL_MINUTES;
+}

@@ -1,6 +1,6 @@
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { formatters, type Formatters } from "@/i18n/format";
-import type { SampleBand } from "@/lib/sample";
+import { detailReduced, type SampleBand } from "@/lib/sample";
 
 import { SampleSizeBadgeView, type SampleCopy } from "./SampleSizeBadgeView";
 
@@ -26,10 +26,12 @@ import { SampleSizeBadgeView, type SampleCopy } from "./SampleSizeBadgeView";
 export async function SampleSizeBadge({
   band,
   minutes,
+  recordedMinutes,
   showTooltip = true,
 }: {
   band: SampleBand;
   minutes?: number | null;
+  recordedMinutes?: number | null;
   showTooltip?: boolean;
 }) {
   const t = await getDictionary();
@@ -37,7 +39,7 @@ export async function SampleSizeBadge({
   return (
     <SampleSizeBadgeView
       band={band}
-      copy={sampleCopy(t, f, band, minutes)}
+      copy={sampleCopy(t, f, band, minutes, recordedMinutes)}
       showTooltip={showTooltip}
     />
   );
@@ -54,7 +56,22 @@ export function sampleCopy(
   f: Formatters,
   band: SampleBand,
   minutes?: number | null,
+  recordedMinutes?: number | null,
 ): SampleCopy {
+  // Plenty of minutes played, little of it described in detail: the band says
+  // "established" and the figures are provisional all the same.
+  if ((band === "established" || band === "developing") && detailReduced(minutes, recordedMinutes)) {
+    const label = t.glossary.detailReduced;
+    return {
+      label,
+      explanation: t.glossary.detailReducedExplanation
+        .replace("{minutes}", f.count(minutes ?? 0))
+        .replace("{recorded}", f.count(recordedMinutes ?? 0)),
+      minutesSentence: "",
+      tooltipLabel: t.glossary.sampleTooltipLabel.replace("{label}", label),
+      detail: true,
+    };
+  }
   const label = t.glossary.sampleBands[band];
   return {
     label,

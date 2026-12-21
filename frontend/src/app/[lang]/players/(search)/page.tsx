@@ -213,6 +213,7 @@ export default async function PlayerSearchPage(props: PageProps<"/[lang]/players
               <SampleSizeBadge
                 band={player.sample_band}
                 minutes={player.minutes}
+                recordedMinutes={player.recorded_minutes}
                 showTooltip={false}
               />
             ) : null}

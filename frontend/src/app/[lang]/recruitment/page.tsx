@@ -15,6 +15,7 @@ import { ActivePreset, RolePresets } from "@/components/recruitment/RolePresets"
 import { presetStart } from "@/lib/weights";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
+import { SampleSizeBadge } from "@/components/ui/SampleSizeBadge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { CompetitionCoverageNote } from "@/components/ui/CompetitionCoverageNote";
@@ -629,6 +630,13 @@ export default async function RecruitmentPage(props: PageProps<"/[lang]/recruitm
                             >
                               {candidate.player.name}
                             </Link>
+                            {candidate.player.minutes !== null ? (
+                              <SampleSizeBadge
+                                band={candidate.player.sample_band}
+                                minutes={candidate.player.minutes}
+                                recordedMinutes={candidate.player.recorded_minutes}
+                              />
+                            ) : null}
                           </span>
                         }
                         description={[

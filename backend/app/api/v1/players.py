@@ -333,6 +333,7 @@ def to_summary(record: PlayerRecord, view: AnalyticsView) -> PlayerSummary:
         context_note=_context_note(record),
         nationality=record.nationality,
         minutes=record.minutes,
+        recorded_minutes=record.stats.recorded_minutes,
         sample_band=record.sample_band.value,
         market_value_eur=record.market_value_eur,
         contract_expires=record.contract_expires,

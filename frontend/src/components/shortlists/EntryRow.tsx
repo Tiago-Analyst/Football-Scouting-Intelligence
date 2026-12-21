@@ -123,7 +123,7 @@ export function EntryRow({
                   <span>· {copy.minutes.replace("{minutes}", f.count(player.minutes))}</span>
                   <SampleSizeBadgeView
                     band={player.sample_band}
-                    copy={sampleCopy[player.sample_band]}
+                    copy={sampleCopy[`detail:${player.player_id}`] ?? sampleCopy[player.sample_band]}
                   />
                 </>
               ) : null}

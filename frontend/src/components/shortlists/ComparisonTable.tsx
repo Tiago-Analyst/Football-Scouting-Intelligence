@@ -347,6 +347,7 @@ export function ComparisonTable({
                       <SampleSizeBadge
                         band={column.sample.band}
                         minutes={column.sample.minutes}
+                        recordedMinutes={column.sample.recorded_minutes}
                         showTooltip={false}
                       />
                     ) : null}
