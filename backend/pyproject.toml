@@ -49,6 +49,8 @@ pipelines = [
     # truststore defers to the operating system trust store instead, so
     # verification still happens and matches what the machine already trusts.
     "truststore>=0.10",
+    # S3 API, for the private version store in Cloudflare R2.
+    "boto3>=1.36",
 ]
 dev = [
     "pytest>=8.3",
@@ -56,6 +58,8 @@ dev = [
     "httpx>=0.28",
     "ruff>=0.8",
     "mypy>=1.13",
+    # An S3 that runs in memory, so storage is tested without an account.
+    "moto[s3]>=5.0",
 ]
 
 [build-system]
