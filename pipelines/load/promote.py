@@ -142,6 +142,8 @@ class SchemaCounts:
     lost_players: int = 0
     lost_values: int = 0
     lost_transfers: int = 0
+    #: Players left with no values, or no transfers, who had some.
+    lost_histories: int = 0
 
     @property
     def is_empty(self) -> bool:
@@ -187,8 +189,11 @@ def _counts(connection, schema: str) -> SchemaCounts:  # type: ignore[no-untyped
 def transfermarkt_losses(connection) -> dict[str, int]:  # type: ignore[no-untyped-def]
     """Transfermarkt records serving has and staging does not, matched by source id.
 
-    Histories are only compared for players who still have one in staging: the
-    prune step legitimately drops the whole history of players nobody can see.
+    A history leaves production legitimately in one case only: the person's
+    season statistics are gone, so `prune` drops what no page can reach. That is
+    read through the *other* provider's ids, which survive a broken identity
+    link: a player whose statistics are still there and whose history is not has
+    lost it by accident, including when all of it went.
     """
     from sqlalchemy import text
 
@@ -197,11 +202,22 @@ def transfermarkt_losses(connection) -> dict[str, int]:  # type: ignore[no-untyp
 
     # Fixed identifiers only, never values from outside this file; see `_counts`.
     ids = "SELECT source_player_id FROM \"{s}\".bridge_player_source WHERE source = 'transfermarkt'"
+    # Transfermarkt ids of players whose statistics staging still holds.
+    reachable = (
+        f'SELECT t.source_player_id FROM "{SERVING}".bridge_player_source t '  # noqa: S608
+        f'JOIN "{SERVING}".bridge_player_source o '
+        "ON o.player_id = t.player_id AND o.source <> 'transfermarkt' "
+        f'JOIN "{STAGING}".bridge_player_source n '
+        "ON n.source = o.source AND n.source_player_id = o.source_player_id "
+        f'JOIN "{STAGING}".fact_player_season_stats s ON s.player_id = n.player_id '
+        "WHERE t.source = 'transfermarkt'"
+    )
     lost = {
         "lost_players": one(
             f"SELECT count(*) FROM ({ids.format(s=SERVING)} "  # noqa: S608
             f"EXCEPT {ids.format(s=STAGING)}) x"
-        )
+        ),
+        "lost_histories": 0,
     }
     for field, table, day in (
         ("lost_values", "fact_market_value", "valued_on"),
@@ -213,11 +229,16 @@ def transfermarkt_losses(connection) -> dict[str, int]:  # type: ignore[no-untyp
             "ON b.player_id = f.player_id AND b.source = 'transfermarkt' "
             "WHERE f.source = 'transfermarkt'"
         )
-        old = rows.format(s=SERVING, table=table, day=day)
+        old = (
+            f"SELECT * FROM ({rows.format(s=SERVING, table=table, day=day)}) o "  # noqa: S608
+            f"WHERE source_player_id IN ({reachable})"
+        )
         new = rows.format(s=STAGING, table=table, day=day)
-        lost[field] = one(
-            f"SELECT count(*) FROM (SELECT * FROM ({old}) o WHERE source_player_id IN "  # noqa: S608
-            f"(SELECT source_player_id FROM ({new}) n) EXCEPT {new}) x"
+        lost[field] = one(f"SELECT count(*) FROM ({old} EXCEPT {new}) x")  # noqa: S608
+        # Every value, or every transfer, of one player: never a correction.
+        lost["lost_histories"] += one(
+            f"SELECT count(*) FROM (SELECT source_player_id FROM ({old}) a "  # noqa: S608
+            f"EXCEPT SELECT source_player_id FROM ({new}) b) x"
         )
     return lost
 
@@ -259,6 +280,7 @@ def check(before: SchemaCounts, staged: SchemaCounts) -> list[str]:
     # Valuations and players are never removed; a few transfers are, when corrected.
     for label, lost, allowed in (
         ("players", staged.lost_players, 0),
+        ("whole player histories", staged.lost_histories, 0),
         ("market values", staged.lost_values, 0),
         ("transfers", staged.lost_transfers, max(50, before.transfers // 2000)),
     ):

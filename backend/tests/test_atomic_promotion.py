@@ -32,6 +32,7 @@ because losing it silently would make every other test in this file a lie.
 from __future__ import annotations
 
 import pathlib
+import typing
 
 # ruff: noqa: S608 - every interpolated name here is a module constant
 # naming a schema, never a value from outside this file.
@@ -313,6 +314,7 @@ class TestAPoorerSnapshotIsRefused:
             ({"lost_transfers": 51}, True),
             ({"lost_values": 1}, True),
             ({"lost_players": 1}, True),
+            ({"lost_histories": 1}, True),
         ],
     )
     def test_missing_records_stop_the_promotion(self, lost: dict, refused: bool) -> None:
@@ -322,12 +324,107 @@ class TestAPoorerSnapshotIsRefused:
         staged = SchemaCounts(players=10, player_seasons=10, competitions=1, **lost)
         assert bool(check(before, staged)) is refused
 
-    def test_the_comparison_runs_against_the_database(self) -> None:
-        from pipelines.load.promote import transfermarkt_losses
 
+class TestWhatCountsAsALostRecord:
+    """Two throwaway schemas, rolled back: one player, two values, two transfers."""
+
+    LINK = "INSERT INTO {s}.bridge_player_source VALUES ({p}, '{source}', '{sid}')"
+    NOTHING: typing.ClassVar[dict] = {
+        "lost_players": 0,
+        "lost_values": 0,
+        "lost_transfers": 0,
+        "lost_histories": 0,
+    }
+
+    def _losses(self, monkeypatch: pytest.MonkeyPatch, *changes: str) -> dict:
+        from pipelines.load import promote
+
+        monkeypatch.setattr(promote, "SERVING", "t_serving")
+        monkeypatch.setattr(promote, "STAGING", "t_staging")
         with get_engine().connect() as connection:
-            lost = transfermarkt_losses(connection)
-        assert set(lost) == {"lost_players", "lost_values", "lost_transfers"}
+            transaction = connection.begin()
+            try:
+                for schema in ("t_serving", "t_staging"):
+                    for statement in (
+                        f"CREATE SCHEMA {schema}",
+                        f"CREATE TABLE {schema}.bridge_player_source "
+                        "(player_id int, source text, source_player_id text)",
+                        f"CREATE TABLE {schema}.fact_player_season_stats (player_id int)",
+                        f"CREATE TABLE {schema}.fact_market_value "
+                        "(player_id int, source text, valued_on date)",
+                        f"CREATE TABLE {schema}.fact_transfer "
+                        "(player_id int, source text, transfer_date date)",
+                        self.LINK.format(s=schema, p=1, source="transfermarkt", sid="tm1"),
+                        self.LINK.format(s=schema, p=1, source="footystats", sid="fs1"),
+                        f"INSERT INTO {schema}.fact_player_season_stats VALUES (1)",
+                        f"INSERT INTO {schema}.fact_market_value VALUES "
+                        "(1, 'transfermarkt', '2025-01-01'), (1, 'transfermarkt', '2026-01-01')",
+                        f"INSERT INTO {schema}.fact_transfer VALUES "
+                        "(1, 'transfermarkt', '2024-07-01'), (1, 'transfermarkt', '2025-07-01')",
+                    ):
+                        connection.execute(text(statement))
+                for statement in changes:
+                    connection.execute(text(statement))
+                return promote.transfermarkt_losses(connection)
+            finally:
+                transaction.rollback()
+
+    def test_an_unchanged_copy_loses_nothing(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        assert self._losses(monkeypatch) == self.NOTHING
+
+    def test_losing_every_value_is_seen(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        lost = self._losses(monkeypatch, "DELETE FROM t_staging.fact_market_value")
+        assert lost == self.NOTHING | {"lost_values": 2, "lost_histories": 1}
+
+    def test_losing_every_transfer_is_seen_even_when_they_are_few(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        lost = self._losses(monkeypatch, "DELETE FROM t_staging.fact_transfer")
+        assert lost == self.NOTHING | {"lost_transfers": 2, "lost_histories": 1}
+
+    def test_one_corrected_transfer_is_counted_but_is_no_emptied_history(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        lost = self._losses(
+            monkeypatch,
+            "DELETE FROM t_staging.fact_transfer WHERE transfer_date = '2024-07-01'",
+        )
+        assert lost == self.NOTHING | {"lost_transfers": 1}
+
+    def test_pruning_a_player_who_lost_their_statistics_is_legitimate(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        lost = self._losses(
+            monkeypatch,
+            "DELETE FROM t_staging.fact_player_season_stats",
+            "DELETE FROM t_staging.fact_market_value",
+            "DELETE FROM t_staging.fact_transfer",
+        )
+        assert lost == self.NOTHING
+
+    def test_a_broken_identity_link_is_not_mistaken_for_it(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # The statistics moved to a second record, so prune emptied the first.
+        lost = self._losses(
+            monkeypatch,
+            "UPDATE t_staging.bridge_player_source SET player_id = 2 WHERE source = 'footystats'",
+            "UPDATE t_staging.fact_player_season_stats SET player_id = 2",
+            "DELETE FROM t_staging.fact_market_value",
+            "DELETE FROM t_staging.fact_transfer",
+        )
+        assert lost == self.NOTHING | {
+            "lost_values": 2,
+            "lost_transfers": 2,
+            "lost_histories": 2,
+        }
+
+    def test_a_player_gone_altogether_is_seen(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        lost = self._losses(
+            monkeypatch,
+            "DELETE FROM t_staging.bridge_player_source WHERE source = 'transfermarkt'",
+        )
+        assert lost["lost_players"] == 1
 
 
 class TestTheSwapItself:
