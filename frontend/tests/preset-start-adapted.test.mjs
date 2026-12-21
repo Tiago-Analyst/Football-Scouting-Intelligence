@@ -138,6 +138,10 @@ test("a tie for the largest weight cannot hide a loss", () => {
   const r = presetStart(preset, ["a", "b", "c"]);
   assert.equal(r.kind, "unavailable");
   assert.equal(r.reason, "defining");
+  // The reason is the dimension that is missing, whichever order they come in.
+  assert.equal(r.defining, "b");
+  const reversed = presetStart({ weights: { b: 40, a: 40, c: 20 }, unavailable_scores: [{ key: "a" }] }, ["a", "b", "c"]);
+  assert.equal(reversed.defining, "a");
 });
 
 test("losing half of the weight or more disables the role, even when its largest dimension survives", () => {

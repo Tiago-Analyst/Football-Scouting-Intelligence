@@ -166,12 +166,15 @@ export function presetStart(
   scoreKeys: string[],
 ): PresetStart {
   const blocked = new Set(preset.unavailable_scores.map((score) => score.key));
-  const defining = definingScore(preset.weights) ?? "";
+  const tied = definingScores(preset.weights);
   // A role is only adaptable while what defines it survives: any of the
   // dimensions tied for the largest weight, or half of the weight in all.
-  if (definingScores(preset.weights).some((key) => blocked.has(key))) {
-    return { kind: "unavailable", reason: "defining", defining };
+  // The reason names the one that is actually missing, not the first listed.
+  const lostDefining = tied.find((key) => blocked.has(key));
+  if (lostDefining !== undefined) {
+    return { kind: "unavailable", reason: "defining", defining: lostDefining };
   }
+  const defining = definingScore(preset.weights) ?? "";
   const total = Object.values(preset.weights).reduce((sum, w) => sum + w, 0);
   const lost = Object.entries(preset.weights)
     .filter(([key]) => blocked.has(key))
