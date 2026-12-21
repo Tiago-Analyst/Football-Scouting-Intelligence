@@ -94,7 +94,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -134,6 +134,16 @@ class SchemaCounts:
     players: int
     player_seasons: int
     competitions: int
+    #: Newest Transfermarkt market value and past transfer, ISO dates; "" if none.
+    latest_value: str = ""
+    latest_transfer: str = ""
+    transfers: int = 0
+    #: What a Transfermarkt refresh would drop from production (staging only).
+    lost_players: int = 0
+    lost_values: int = 0
+    lost_transfers: int = 0
+    #: Players left with no values, or no transfers, who had some.
+    lost_histories: int = 0
 
     @property
     def is_empty(self) -> bool:
@@ -157,11 +167,80 @@ def _counts(connection, schema: str) -> SchemaCounts:  # type: ignore[no-untyped
             or 0
         )
 
+    def latest(table: str, column: str) -> str:
+        found = connection.execute(
+            text(
+                f'SELECT max({column}) FROM "{schema}"."{table}" '  # noqa: S608
+                f"WHERE source = 'transfermarkt' AND {column} <= current_date"
+            )
+        ).scalar()
+        return found.isoformat() if found else ""
+
     return SchemaCounts(
+        latest_value=latest("fact_market_value", "valued_on"),
+        latest_transfer=latest("fact_transfer", "transfer_date"),
+        transfers=count("fact_transfer"),
         players=count("dim_player"),
         player_seasons=count("fact_player_season_stats"),
         competitions=count("dim_competition"),
     )
+
+
+def transfermarkt_losses(connection) -> dict[str, int]:  # type: ignore[no-untyped-def]
+    """Transfermarkt records serving has and staging does not, matched by source id.
+
+    A history leaves production legitimately in one case only: the person's
+    season statistics are gone, so `prune` drops what no page can reach. That is
+    read through the *other* provider's ids, which survive a broken identity
+    link: a player whose statistics are still there and whose history is not has
+    lost it by accident, including when all of it went.
+    """
+    from sqlalchemy import text
+
+    def one(sql: str) -> int:
+        return int(connection.execute(text(sql)).scalar() or 0)
+
+    # Fixed identifiers only, never values from outside this file; see `_counts`.
+    ids = "SELECT source_player_id FROM \"{s}\".bridge_player_source WHERE source = 'transfermarkt'"
+    # Transfermarkt ids of players whose statistics staging still holds.
+    reachable = (
+        f'SELECT t.source_player_id FROM "{SERVING}".bridge_player_source t '  # noqa: S608
+        f'JOIN "{SERVING}".bridge_player_source o '
+        "ON o.player_id = t.player_id AND o.source <> 'transfermarkt' "
+        f'JOIN "{STAGING}".bridge_player_source n '
+        "ON n.source = o.source AND n.source_player_id = o.source_player_id "
+        f'JOIN "{STAGING}".fact_player_season_stats s ON s.player_id = n.player_id '
+        "WHERE t.source = 'transfermarkt'"
+    )
+    lost = {
+        "lost_players": one(
+            f"SELECT count(*) FROM ({ids.format(s=SERVING)} "  # noqa: S608
+            f"EXCEPT {ids.format(s=STAGING)}) x"
+        ),
+        "lost_histories": 0,
+    }
+    for field, table, day in (
+        ("lost_values", "fact_market_value", "valued_on"),
+        ("lost_transfers", "fact_transfer", "transfer_date"),
+    ):
+        rows = (
+            'SELECT b.source_player_id, f.{day} FROM "{s}".{table} f '
+            'JOIN "{s}".bridge_player_source b '
+            "ON b.player_id = f.player_id AND b.source = 'transfermarkt' "
+            "WHERE f.source = 'transfermarkt'"
+        )
+        old = (
+            f"SELECT * FROM ({rows.format(s=SERVING, table=table, day=day)}) o "  # noqa: S608
+            f"WHERE source_player_id IN ({reachable})"
+        )
+        new = rows.format(s=STAGING, table=table, day=day)
+        lost[field] = one(f"SELECT count(*) FROM ({old} EXCEPT {new}) x")  # noqa: S608
+        # Every value, or every transfer, of one player: never a correction.
+        lost["lost_histories"] += one(
+            f"SELECT count(*) FROM (SELECT source_player_id FROM ({old}) a "  # noqa: S608
+            f"EXCEPT SELECT source_player_id FROM ({new}) b) x"
+        )
+    return lost
 
 
 def check(before: SchemaCounts, staged: SchemaCounts) -> list[str]:
@@ -185,6 +264,31 @@ def check(before: SchemaCounts, staged: SchemaCounts) -> list[str]:
             f"load that stopped partway; promote with --force if the season really did "
             f"shrink."
         )
+    # A frozen or older snapshot has as many rows as a newer one, so only its
+    # dates give it away.
+    for label, old, new in (
+        ("market value", before.latest_value, staged.latest_value),
+        ("transfer", before.latest_transfer, staged.latest_transfer),
+    ):
+        if new < old:
+            reasons.append(
+                f"the newest Transfermarkt {label} in staging is {new or 'absent'}, production "
+                f"has {old}: this would replace newer data with an older snapshot; promote "
+                f"with --force only to do that on purpose."
+            )
+    # Dates alone miss a snapshot that is newer at the edge and poorer inside.
+    # Valuations and players are never removed; a few transfers are, when corrected.
+    for label, lost, allowed in (
+        ("players", staged.lost_players, 0),
+        ("whole player histories", staged.lost_histories, 0),
+        ("market values", staged.lost_values, 0),
+        ("transfers", staged.lost_transfers, max(50, before.transfers // 2000)),
+    ):
+        if lost > allowed:
+            reasons.append(
+                f"staging would drop {lost:,} Transfermarkt {label} that production serves "
+                f"(allowed: {allowed}); promote with --force only to do that on purpose."
+            )
     return reasons
 
 
@@ -491,6 +595,12 @@ def main(argv: list[str] | None = None) -> int:
     with engine.connect() as connection:
         production = _counts(connection, SERVING)
         staged = _counts(connection, STAGING)
+        if args.source == "transfermarkt" and not args.rollback:
+            staged = replace(staged, **transfermarkt_losses(connection))
+    if args.source == "footystats":
+        # A FootyStats refresh does not reload Transfermarkt: nothing to judge,
+        # and its own pruning must not look like a regression.
+        production = replace(production, latest_value="", latest_transfer="")
 
     print(f"{'':<14}{'production':>14}{'staging':>14}")
     for label, attribute in (
