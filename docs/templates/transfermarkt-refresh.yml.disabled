@@ -1,0 +1,51 @@
+# DISABLED TEMPLATE. GitHub does not read this file: it is outside
+# .github/workflows and does not end in .yml.
+#
+# Enable only after (1) written authorization from Transfermarkt and (2) private
+# storage for the release store. See docs/transfermarkt_incremental_refresh.md.
+name: Transfermarkt incremental refresh
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 3 * * 1"
+
+concurrency:
+  group: data-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  cycle:
+    # Remove this line to enable.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e "backend[pipelines]" transfermarkt-api==5.0.0
+      - name: Start from the active version
+        env: &r2
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_WRITE_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_WRITE_SECRET_ACCESS_KEY }}
+        run: python -m pipelines.transfermarkt.storage pull
+      - name: Collect, merge and validate
+        run: |
+          run="$(date -u +%F)"
+          echo "RUN=$run" >> "$GITHUB_ENV"
+          python -m pipelines.transfermarkt.refresh cycle --run "$run" --competitions PO1 FI1 --live
+      - name: Keep the run for review
+        if: always() && env.RUN != ''
+        env: *r2
+        run: python -m pipelines.transfermarkt.storage push-run --run "$RUN"
+      - name: Alert
+        if: always()
+        run: python -m pipelines.transfermarkt.refresh status
+      # No publish step on purpose: a person reviews and publishes.

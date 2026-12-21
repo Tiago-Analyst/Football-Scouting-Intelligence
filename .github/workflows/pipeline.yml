@@ -469,7 +469,23 @@ jobs:
           steps.preflight.outputs.database == 'true' &&
           steps.preflight.outputs.transfermarkt == 'true' &&
           steps.resolve_source.outputs.source == 'transfermarkt'
-        run: python -m pipelines.transfermarkt.download
+        # `frozen` (the default) is the dcaribou snapshot. `versions` is the
+        # active version in private storage, and it never falls back: a failed
+        # pull fails the job. If the variable is lost after a version has been
+        # published, the promotion refuses the older snapshot.
+        id: dataset
+        env:
+          TRANSFERMARKT_SOURCE: ${{ vars.TRANSFERMARKT_SOURCE }}
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_READ_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_READ_SECRET_ACCESS_KEY }}
+        run: |
+          case "${TRANSFERMARKT_SOURCE:-frozen}" in
+            frozen) python -m pipelines.transfermarkt.download ;;
+            versions) python -m pipelines.transfermarkt.storage pull ;;
+            *) echo "::error::TRANSFERMARKT_SOURCE must be frozen or versions"; exit 1 ;;
+          esac
 
       - name: Profile the Transfermarkt dataset
         if: >-
@@ -589,7 +605,8 @@ jobs:
         # run that just finished the fetch names the fetch's, a PUBLISH_READY
         # run names the one the gate read from the database. Transfermarkt
         # has no generation, so its refresh is named by this run - a retry is
-        # a new download and a new candidate, which is what it is.
+        # a new download and a new candidate, which is what it is. A stored
+        # version is named too, so the database says which one is serving.
         id: generation
         if: steps.preflight.outputs.database == 'true'
         run: |
@@ -599,7 +616,7 @@ jobs:
             echo "refresh_id=$gen" >> "$GITHUB_OUTPUT"
           else
             echo "id=" >> "$GITHUB_OUTPUT"
-            echo "refresh_id=${{ steps.resolve_source.outputs.source }}-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+            echo "refresh_id=${{ steps.dataset.outputs.version || steps.resolve_source.outputs.source }}-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Report that the refresh is not finished yet
